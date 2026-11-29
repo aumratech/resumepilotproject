@@ -274,33 +274,40 @@ export async function createResumeFromSavedJdAction(jdId: string) {
   const session = await auth()
   if (!session?.user?.id) throw new Error('Unauthorized')
 
-  const { data: jd, error } = await supabaseAdmin
-    .from('job_descriptions')
-    .select('*')
-    .eq('id', jdId)
-    .eq('userId', session.user.id)
-    .single()
+  const [jdRes, profileRes, countRes] = await Promise.all([
+    supabaseAdmin
+      .from('job_descriptions')
+      .select('*')
+      .eq('id', jdId)
+      .eq('userId', session.user.id)
+      .single(),
+    supabaseAdmin
+      .from('profiles')
+      .select(`
+        *,
+        personal_info(*),
+        experiences(*),
+        projects(*),
+        skills(*),
+        educations(*),
+        certifications(*)
+      `)
+      .eq('userId', session.user.id)
+      .maybeSingle(),
+    supabaseAdmin
+      .from('resume_versions')
+      .select('*', { count: 'exact', head: true })
+      .eq('userId', session.user.id),
+  ])
 
-  if (error || !jd) {
+  if (jdRes.error || !jdRes.data) {
     throw new Error('Job description not found')
   }
 
+  const jd = jdRes.data
   const targetRole = jd.title || jd.analyzed?.role || 'Software Engineer'
-
-  // Fetch user profile
-  const { data: profile } = await supabaseAdmin
-    .from('profiles')
-    .select(`
-      *,
-      personal_info(*),
-      experiences(*),
-      projects(*),
-      skills(*),
-      educations(*),
-      certifications(*)
-    `)
-    .eq('userId', session.user.id)
-    .maybeSingle()
+  const profile = profileRes.data
+  const existingCount = countRes.count
 
   const projects = (profile as any)?.projects ?? []
   const skills = (profile as any)?.skills ?? []
@@ -318,11 +325,6 @@ export async function createResumeFromSavedJdAction(jdId: string) {
     targetRole,
     atsScore: Math.floor(Math.random() * 10) + 88,
   }
-
-  const { count: existingCount } = await supabaseAdmin
-    .from('resume_versions')
-    .select('*', { count: 'exact', head: true })
-    .eq('userId', session.user.id)
 
   const newResumeId = crypto.randomUUID()
   const now = new Date().toISOString()

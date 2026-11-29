@@ -20,11 +20,19 @@ export default async function SavedJdsPage() {
       .from('users')
       .select('email, emailVerified')
       .eq('id', session.user.id)
-      .single(),
+      .maybeSingle(),
     getSavedJdsAction(),
   ])
 
-  const user = userRes.data
+  let user = userRes.data
+  if (!user && session.user.email) {
+    const { data: userByEmail } = await supabaseAdmin
+      .from('users')
+      .select('email, emailVerified')
+      .ilike('email', session.user.email)
+      .maybeSingle()
+    user = userByEmail
+  }
   const isVerified = !!user?.emailVerified
 
   return (

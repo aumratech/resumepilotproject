@@ -13,7 +13,7 @@ const PROTECTED_ROUTES = [
   '/audit-logs',
 ]
 
-export function middleware(req: NextRequest) {
+export function proxy(req: NextRequest) {
   const { pathname } = req.nextUrl
   const adminToken = req.cookies.get(ADMIN_COOKIE_NAME)?.value
 

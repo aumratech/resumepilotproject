@@ -39,7 +39,7 @@ export default async function DashboardPage() {
       .from('users')
       .select('name, email, emailVerified')
       .eq('id', session.user.id)
-      .single(),
+      .maybeSingle(),
   ])
 
   // Normalize profile shape to match what ProfileClient expects
@@ -58,7 +58,15 @@ export default async function DashboardPage() {
       }
     : null
 
-  const dbUser = userRes.data
+  let dbUser = userRes.data
+  if (!dbUser && session.user.email) {
+    const { data: userByEmail } = await supabaseAdmin
+      .from('users')
+      .select('name, email, emailVerified')
+      .ilike('email', session.user.email)
+      .maybeSingle()
+    dbUser = userByEmail
+  }
 
   return (
     <DashboardClient

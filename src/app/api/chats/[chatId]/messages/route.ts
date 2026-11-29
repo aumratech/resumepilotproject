@@ -3,13 +3,22 @@ import { supabaseAdmin } from '@/lib/supabase'
 import { NextResponse } from 'next/server'
 
 export async function GET(
-  req: Request,
+  _req: Request,
   { params }: { params: Promise<{ chatId: string }> }
 ) {
   const session = await auth()
   if (!session?.user?.id) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
 
   const { chatId } = await params
+
+  const { data: chat } = await supabaseAdmin
+    .from('chats')
+    .select('id')
+    .eq('id', chatId)
+    .eq('userId', session.user.id)
+    .maybeSingle()
+
+  if (!chat) return NextResponse.json({ error: 'Chat not found' }, { status: 404 })
 
   const { data: messages } = await supabaseAdmin
     .from('messages')
@@ -30,6 +39,15 @@ export async function POST(
   const { chatId } = await params
   const { role, content } = await req.json()
 
+  const { data: chat } = await supabaseAdmin
+    .from('chats')
+    .select('id, title')
+    .eq('id', chatId)
+    .eq('userId', session.user.id)
+    .maybeSingle()
+
+  if (!chat) return NextResponse.json({ error: 'Chat not found' }, { status: 404 })
+
   const { data: message, error } = await supabaseAdmin
     .from('messages')
     .insert({ id: crypto.randomUUID(), chatId, role, content })
@@ -38,20 +56,23 @@ export async function POST(
 
   if (error) return NextResponse.json({ error: error.message }, { status: 500 })
 
-  // Update chat title from first user message
-  if (role === 'USER') {
-    const { count } = await supabaseAdmin
-      .from('messages')
-      .select('*', { count: 'exact', head: true })
-      .eq('chatId', chatId)
-
-    if (count === 1) {
-      const now = new Date().toISOString()
-      await supabaseAdmin
-        .from('chats')
-        .update({ title: content.slice(0, 60) + (content.length > 60 ? '...' : ''), updatedAt: now })
-        .eq('id', chatId)
-    }
+  // Update chat timestamp and set title from first user message if still default
+  const now = new Date().toISOString()
+  if (role === 'USER' && (!chat.title || chat.title === 'New Chat')) {
+    await supabaseAdmin
+      .from('chats')
+      .update({
+        title: content.slice(0, 60) + (content.length > 60 ? '...' : ''),
+        updatedAt: now,
+      })
+      .eq('id', chatId)
+      .eq('userId', session.user.id)
+  } else {
+    await supabaseAdmin
+      .from('chats')
+      .update({ updatedAt: now })
+      .eq('id', chatId)
+      .eq('userId', session.user.id)
   }
 
   return NextResponse.json(message)

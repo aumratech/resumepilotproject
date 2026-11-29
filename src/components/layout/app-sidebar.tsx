@@ -20,7 +20,6 @@ import {
 } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { useState } from 'react'
-import { ThemeToggle } from '@/components/ui/theme-toggle'
 import { signOut } from 'next-auth/react'
 import { usePlan } from '@/components/providers/plan-provider'
 
@@ -70,12 +69,13 @@ export function AppSidebar() {
   const { plan, isPremium } = usePlan()
 
   return (
-    <motion.aside
-      initial={false}
-      animate={{ width: collapsed ? 64 : 240 }}
-      transition={{ duration: 0.25, ease: [0.4, 0, 0.2, 1] }}
-      className="relative flex flex-col h-full bg-sidebar border-r border-sidebar-border shrink-0 overflow-hidden"
-    >
+    <div className="relative flex h-full shrink-0">
+      <motion.aside
+        initial={false}
+        animate={{ width: collapsed ? 64 : 240 }}
+        transition={{ duration: 0.25, ease: [0.4, 0, 0.2, 1] }}
+        className="relative flex flex-col h-full bg-sidebar border-r border-sidebar-border shrink-0 overflow-hidden"
+      >
       {/* Logo Area with Premium Branding */}
       <Link
         href="/dashboard"
@@ -128,7 +128,7 @@ export function AppSidebar() {
               key={item.href}
               href={item.href}
               className={cn(
-                'group flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-all duration-150',
+                'relative group flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-all duration-150',
                 'hover:bg-sidebar-accent hover:text-sidebar-accent-foreground',
                 isActive
                   ? 'bg-sidebar-accent text-sidebar-accent-foreground shadow-sm'
@@ -238,7 +238,7 @@ export function AppSidebar() {
         <Link
           href="/settings"
           className={cn(
-            'group flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-all',
+            'relative group flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-all',
             'text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground',
             pathname.startsWith('/settings') && 'bg-sidebar-accent text-sidebar-accent-foreground'
           )}
@@ -251,28 +251,22 @@ export function AppSidebar() {
         <button
           onClick={() => signOut({ callbackUrl: '/login' })}
           className={cn(
-            'w-full group flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-semibold transition-all cursor-pointer',
-            'text-destructive hover:bg-destructive/10'
+            'w-full group flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-all cursor-pointer',
+            'text-muted-foreground hover:text-destructive hover:bg-destructive/10'
           )}
-          title={collapsed ? 'Logout' : undefined}
+          title={collapsed ? 'Sign out' : undefined}
         >
-          <LogOut size={18} className="shrink-0 text-destructive" />
-          {!collapsed && <span>Logout</span>}
+          <LogOut size={18} className="shrink-0" />
+          {!collapsed && <span>Sign out</span>}
         </button>
-
-        {!collapsed && (
-          <div className="flex items-center justify-between px-3 py-1 pt-1 border-t border-sidebar-border/50">
-            <span className="text-xs text-muted-foreground">Theme</span>
-            <ThemeToggle />
-          </div>
-        )}
       </div>
+    </motion.aside>
 
-      {/* Collapse button */}
+      {/* Collapse button outside overflow-hidden aside so it is never clipped */}
       <button
         onClick={() => setCollapsed(!collapsed)}
         className={cn(
-          'absolute -right-3 top-20 z-10 flex h-6 w-6 items-center justify-center cursor-pointer',
+          'absolute -right-3 top-20 z-20 flex h-6 w-6 items-center justify-center cursor-pointer',
           'rounded-full bg-background border border-border shadow-sm',
           'text-muted-foreground hover:text-foreground transition-colors'
         )}
@@ -280,6 +274,6 @@ export function AppSidebar() {
       >
         {collapsed ? <ChevronRight size={12} /> : <ChevronLeft size={12} />}
       </button>
-    </motion.aside>
+    </div>
   )
 }

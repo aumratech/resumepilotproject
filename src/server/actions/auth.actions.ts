@@ -55,13 +55,13 @@ export async function resendVerificationAction() {
 
 export async function verifyEmailAction(data: { email: string; token: string }) {
   try {
-    const targetEmail = data.email.toLowerCase()
+    const targetEmail = data.email.toLowerCase().trim()
 
-    // 1. Check if user is already verified
+    // 1. Check if user is already verified (case-insensitive)
     const { data: user } = await supabaseAdmin
       .from('users')
-      .select('emailVerified')
-      .eq('email', targetEmail)
+      .select('id, emailVerified')
+      .ilike('email', targetEmail)
       .maybeSingle()
 
     if (user?.emailVerified) {
@@ -81,7 +81,7 @@ export async function verifyEmailAction(data: { email: string; token: string }) 
       const { data: recheck } = await supabaseAdmin
         .from('users')
         .select('emailVerified')
-        .eq('email', targetEmail)
+        .ilike('email', targetEmail)
         .maybeSingle()
       if (recheck?.emailVerified) {
         return { success: true }
@@ -99,10 +99,20 @@ export async function verifyEmailAction(data: { email: string; token: string }) 
 
     // Mark email verified in database
     const now = new Date().toISOString()
-    await supabaseAdmin
-      .from('users')
-      .update({ emailVerified: now, updatedAt: now })
-      .eq('email', targetEmail)
+    const updateQuery = user?.id
+      ? supabaseAdmin
+          .from('users')
+          .update({ emailVerified: now, updatedAt: now })
+          .eq('id', user.id)
+      : supabaseAdmin
+          .from('users')
+          .update({ emailVerified: now, updatedAt: now })
+          .ilike('email', targetEmail)
+
+    const { error: updateError } = await updateQuery
+    if (updateError) {
+      throw new Error(updateError.message || 'Failed to update verification status.')
+    }
 
     // Clean up verification token
     await supabaseAdmin
@@ -110,6 +120,7 @@ export async function verifyEmailAction(data: { email: string; token: string }) 
       .delete()
       .eq('identifier', targetEmail)
 
+    revalidatePath('/', 'layout')
     revalidatePath('/dashboard')
     revalidatePath('/resumes')
     revalidatePath('/profile')

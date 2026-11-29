@@ -16,7 +16,7 @@ export default async function ResumesPage() {
       .from('users')
       .select('email, emailVerified')
       .eq('id', session.user.id)
-      .single(),
+      .maybeSingle(),
     supabaseAdmin
       .from('resume_versions')
       .select('*, job_descriptions(title)')
@@ -24,7 +24,15 @@ export default async function ResumesPage() {
       .order('updatedAt', { ascending: false }),
   ])
 
-  const user = userRes.data
+  let user = userRes.data
+  if (!user && session.user.email) {
+    const { data: userByEmail } = await supabaseAdmin
+      .from('users')
+      .select('email, emailVerified')
+      .ilike('email', session.user.email)
+      .maybeSingle()
+    user = userByEmail
+  }
   const isVerified = !!user?.emailVerified
 
   // Normalize resume shape: flatten nested job_descriptions to { jd: { title } }

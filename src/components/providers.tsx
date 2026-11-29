@@ -4,10 +4,12 @@ import { ThemeProvider as NextThemesProvider } from 'next-themes'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { ReactQueryDevtools } from '@tanstack/react-query-devtools'
 import { Toaster } from 'sonner'
-import { useState, useEffect } from 'react'
+import { useState, useSyncExternalStore } from 'react'
+
+const emptySubscribe = () => () => {}
 
 export function Providers({ children }: { children: React.ReactNode }) {
-  const [mounted, setMounted] = useState(false)
+  const mounted = useSyncExternalStore(emptySubscribe, () => true, () => false)
   const [queryClient] = useState(
     () =>
       new QueryClient({
@@ -19,10 +21,6 @@ export function Providers({ children }: { children: React.ReactNode }) {
         },
       })
   )
-
-  useEffect(() => {
-    setMounted(true)
-  }, [])
 
   return (
     <QueryClientProvider client={queryClient}>

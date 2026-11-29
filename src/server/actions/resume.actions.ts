@@ -35,32 +35,85 @@ export async function createTailoredResumeAction(data: {
   const session = await auth()
   if (!session?.user?.id) throw new Error('Unauthorized')
 
-  const { data: user } = await supabaseAdmin
-    .from('users')
-    .select('emailVerified')
-    .eq('id', session.user.id)
-    .single()
+  const targetRole = data.targetRole || 'Software Engineer'
 
-  if (!user?.emailVerified) {
+  // Fetch user, complete profile, existing resume count, and subscription in parallel
+  const [userRes, profileRes, countRes, subRes] = await Promise.all([
+    supabaseAdmin
+      .from('users')
+      .select('emailVerified')
+      .eq('id', session.user.id)
+      .single(),
+    supabaseAdmin
+      .from('profiles')
+      .select(`
+        *,
+        personal_info(*),
+        experiences(*),
+        projects(*),
+        skills(*),
+        educations(*),
+        certifications(*)
+      `)
+      .eq('userId', session.user.id)
+      .maybeSingle(),
+    supabaseAdmin
+      .from('resume_versions')
+      .select('*', { count: 'exact', head: true })
+      .eq('userId', session.user.id),
+    supabaseAdmin
+      .from('user_subscriptions')
+      .select('*, plan_packages(*)')
+      .eq('userId', session.user.id)
+      .maybeSingle(),
+  ])
+
+  if (!userRes.data?.emailVerified) {
     throw new Error('Please verify your email address before creating resumes.')
   }
 
-  const targetRole = data.targetRole || 'Software Engineer'
+  const profile = profileRes.data
+  const existingCount = countRes.count
+  let userSub = subRes.data
 
-  // Get complete profile data
-  const { data: profile } = await supabaseAdmin
-    .from('profiles')
-    .select(`
-      *,
-      personal_info(*),
-      experiences(*),
-      projects(*),
-      skills(*),
-      educations(*),
-      certifications(*)
-    `)
-    .eq('userId', session.user.id)
-    .maybeSingle()
+  if (!userSub) {
+    const { data: defaultPlan } = await supabaseAdmin
+      .from('plan_packages')
+      .select('*')
+      .eq('isDefault', true)
+      .eq('isActive', true)
+      .maybeSingle()
+
+    if (defaultPlan) {
+      const now = new Date().toISOString()
+      const { data: newSub } = await supabaseAdmin
+        .from('user_subscriptions')
+        .insert({
+          id: crypto.randomUUID(),
+          userId: session.user.id,
+          planPackageId: defaultPlan.id,
+          status: 'active',
+          billingCycle: 'monthly',
+          updatedAt: now,
+        })
+        .select('*, plan_packages(*)')
+        .single()
+      userSub = newSub
+    }
+  }
+
+  const planPackage = (userSub as any)?.plan_packages
+  const maxAllowedResumes =
+    userSub?.customMaxResumes ??
+    planPackage?.maxResumes ??
+    1
+
+  const currentCount = existingCount ?? 0
+  if (maxAllowedResumes !== -1 && currentCount >= maxAllowedResumes) {
+    throw new Error(
+      `Resume creation limit reached (${currentCount}/${maxAllowedResumes}). Please upgrade your plan on the Premium tab to create more resumes.`
+    )
+  }
 
   // Create JobDescription record if jdText is present
   let jdId: string | undefined = undefined
@@ -117,57 +170,6 @@ export async function createTailoredResumeAction(data: {
     certifications: (profile as any)?.certifications ?? [],
     targetRole,
     atsScore: Math.floor(Math.random() * 12) + 86,
-  }
-
-  const { count: existingCount } = await supabaseAdmin
-    .from('resume_versions')
-    .select('*', { count: 'exact', head: true })
-    .eq('userId', session.user.id)
-
-  // Check subscription and plan quota limit
-  let { data: userSub } = await supabaseAdmin
-    .from('user_subscriptions')
-    .select('*, plan_packages(*)')
-    .eq('userId', session.user.id)
-    .maybeSingle()
-
-  if (!userSub) {
-    const { data: defaultPlan } = await supabaseAdmin
-      .from('plan_packages')
-      .select('*')
-      .eq('isDefault', true)
-      .eq('isActive', true)
-      .maybeSingle()
-
-    if (defaultPlan) {
-      const now = new Date().toISOString()
-      const { data: newSub } = await supabaseAdmin
-        .from('user_subscriptions')
-        .insert({
-          id: crypto.randomUUID(),
-          userId: session.user.id,
-          planPackageId: defaultPlan.id,
-          status: 'active',
-          billingCycle: 'monthly',
-          updatedAt: now,
-        })
-        .select('*, plan_packages(*)')
-        .single()
-      userSub = newSub
-    }
-  }
-
-  const planPackage = (userSub as any)?.plan_packages
-  const maxAllowedResumes =
-    userSub?.customMaxResumes ??
-    planPackage?.maxResumes ??
-    1
-
-  const currentCount = existingCount ?? 0
-  if (maxAllowedResumes !== -1 && currentCount >= maxAllowedResumes) {
-    throw new Error(
-      `Resume creation limit reached (${currentCount}/${maxAllowedResumes}). Please upgrade your plan on the Premium tab to create more resumes.`
-    )
   }
 
   const now = new Date().toISOString()

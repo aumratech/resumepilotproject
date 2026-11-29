@@ -31,14 +31,16 @@ export function ResumesListClient({ initialResumes, isVerified = true }: Resumes
 
   async function handleRename(id: string) {
     const trimmed = editingTitle.trim() || 'Untitled Resume'
+    const previousResumes = resumes
+    setResumes((prev) => prev.map((r) => (r.id === id ? { ...r, title: trimmed } : r)))
+    setEditingId(null)
     setSavingId(id)
     try {
       await updateResumeTitleAction(id, trimmed)
-      setResumes((prev) => prev.map((r) => (r.id === id ? { ...r, title: trimmed } : r)))
-      setEditingId(null)
       toast.success('Resume renamed')
-    } catch (err: any) {
-      toast.error(err.message || 'Failed to rename resume')
+    } catch (err: unknown) {
+      setResumes(previousResumes)
+      toast.error(err instanceof Error ? err.message : 'Failed to rename resume')
     } finally {
       setSavingId(null)
     }
@@ -52,13 +54,15 @@ export function ResumesListClient({ initialResumes, isVerified = true }: Resumes
       return
     }
 
+    const previousResumes = resumes
     setDeletingId(id)
+    setResumes((prev) => prev.filter((r) => r.id !== id))
     try {
       await deleteResumeAction(id)
-      setResumes((prev) => prev.filter((r) => r.id !== id))
       toast.success('Resume deleted successfully')
-    } catch (err: any) {
-      toast.error(err.message || 'Failed to delete resume')
+    } catch (err: unknown) {
+      setResumes(previousResumes)
+      toast.error(err instanceof Error ? err.message : 'Failed to delete resume')
     } finally {
       setDeletingId(null)
     }

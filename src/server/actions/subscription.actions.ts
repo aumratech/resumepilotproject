@@ -30,7 +30,10 @@ export interface UserPlanData {
   currency: string
   billingCycle: string
   status: string
+  currentPeriodStart?: string | null
   currentPeriodEnd?: string | null
+  cancelAtPeriodEnd: boolean
+  autoRenew: boolean
   isPremium: boolean
   limits: {
     maxResumes: number
@@ -122,7 +125,7 @@ export async function getUserPlanAction(): Promise<{
     startOfMonth.setHours(0, 0, 0, 0)
     const startOfMonthISO = startOfMonth.toISOString()
 
-    const [resumesRes, aiRes, pdfRes] = await Promise.all([
+    const [resumesRes, aiRes, pdfRes, templateLocksRes] = await Promise.all([
       supabaseAdmin
         .from('resume_versions')
         .select('*', { count: 'exact', head: true })
@@ -139,6 +142,7 @@ export async function getUserPlanAction(): Promise<{
         .eq('userId', userId)
         .eq('type', 'PDF_DOWNLOAD')
         .gte('createdAt', startOfMonthISO),
+      supabaseAdmin.from('resume_template_locks').select('*'),
     ])
 
     const resumesCount = resumesRes.count ?? 0
@@ -156,7 +160,7 @@ export async function getUserPlanAction(): Promise<{
     }
 
     // 5. Resolve unlocked templates based on ResumeTemplateLock rules set by admin
-    const { data: templateLocks } = await supabaseAdmin.from('resume_template_locks').select('*')
+    const templateLocks = templateLocksRes.data
     const allTemplates = Object.values(ResumeTemplate)
 
     const planHierarchy: Record<string, number> = {
@@ -190,7 +194,10 @@ export async function getUserPlanAction(): Promise<{
         currency: plan.currency || 'USD',
         billingCycle: subscription.billingCycle || 'monthly',
         status: subscription.status,
+        currentPeriodStart: subscription.currentPeriodStart ?? null,
         currentPeriodEnd: subscription.currentPeriodEnd ?? null,
+        cancelAtPeriodEnd: Boolean(subscription.cancelAtPeriodEnd),
+        autoRenew: !subscription.cancelAtPeriodEnd,
         isPremium,
         limits: {
           maxResumes: subscription.customMaxResumes ?? plan.maxResumes,
@@ -245,19 +252,68 @@ export async function purchasePlanAction(params: {
 
     const userId = session.user.id
 
-    // 1. Fetch targeted plan package
-    const { data: targetPlan } = await supabaseAdmin
-      .from('plan_packages')
-      .select('*')
-      .eq('id', params.planPackageId)
-      .single()
+    // 1. Fetch targeted plan package and user's current subscription in parallel
+    const [{ data: targetPlan }, { data: existingSub }] = await Promise.all([
+      supabaseAdmin
+        .from('plan_packages')
+        .select('*')
+        .eq('id', params.planPackageId)
+        .single(),
+      supabaseAdmin
+        .from('user_subscriptions')
+        .select('id, planPackageId, billingCycle, currentPeriodStart, currentPeriodEnd, plan_packages(name, priceMonthly, priceYearly)')
+        .eq('userId', userId)
+        .maybeSingle(),
+    ])
 
     if (!targetPlan || !targetPlan.isActive) {
       throw new Error('Selected plan is currently unavailable.')
     }
 
-    const amount =
+    const currentPlanPkg = (
+      existingSub as {
+        plan_packages?: { name?: string; priceMonthly?: number; priceYearly?: number } | null
+      } | null
+    )?.plan_packages
+    if (
+      currentPlanPkg &&
+      typeof currentPlanPkg.priceMonthly === 'number' &&
+      currentPlanPkg.priceMonthly > 0 &&
+      targetPlan.priceMonthly < currentPlanPkg.priceMonthly
+    ) {
+      throw new Error(
+        `Downgrading from ${currentPlanPkg.name || 'your current plan'} to a lower tier is not permitted. You can turn off auto-renewal or cancel a recent purchase within 48 hours.`
+      )
+    }
+
+    const fullPrice =
       params.billingCycle === 'yearly' ? targetPlan.priceYearly : targetPlan.priceMonthly
+
+    // Calculate prorated remaining amount when upgrading from an active paid plan
+    let unusedCredit = 0
+    const isUpgrade = Boolean(
+      currentPlanPkg &&
+        typeof currentPlanPkg.priceMonthly === 'number' &&
+        currentPlanPkg.priceMonthly > 0 &&
+        targetPlan.id !== existingSub?.planPackageId
+    )
+
+    if (isUpgrade && currentPlanPkg && existingSub?.currentPeriodEnd) {
+      const currentPaidPrice =
+        existingSub.billingCycle === 'yearly'
+          ? Number(currentPlanPkg.priceYearly ?? 0)
+          : Number(currentPlanPkg.priceMonthly ?? 0)
+      const periodEndMs = new Date(existingSub.currentPeriodEnd).getTime()
+      const periodStartMs = existingSub.currentPeriodStart
+        ? new Date(existingSub.currentPeriodStart).getTime()
+        : periodEndMs - (existingSub.billingCycle === 'yearly' ? 365 : 30) * 24 * 60 * 60 * 1000
+      const totalMs = Math.max(1, periodEndMs - periodStartMs)
+      const remainingMs = Math.max(0, periodEndMs - Date.now())
+      const ratio = Math.min(1, remainingMs / totalMs)
+      unusedCredit = Number((currentPaidPrice * ratio).toFixed(2))
+    }
+
+    const amount = Math.max(0, Number((fullPrice - unusedCredit).toFixed(2)))
 
     // 2. Calculate subscription period
     const now = new Date()
@@ -289,17 +345,15 @@ export async function purchasePlanAction(params: {
         planSlug: targetPlan.slug,
         planName: targetPlan.name,
         instantActivation: true,
+        isUpgrade,
+        fullPlanPrice: fullPrice,
+        unusedCreditApplied: unusedCredit,
+        amountCharged: amount,
       },
       updatedAt: nowISO,
     })
 
     // 4. Update or create user's active subscription
-    const { data: existingSub } = await supabaseAdmin
-      .from('user_subscriptions')
-      .select('id')
-      .eq('userId', userId)
-      .maybeSingle()
-
     if (existingSub) {
       await supabaseAdmin
         .from('user_subscriptions')
@@ -381,5 +435,244 @@ export async function recordFeatureUsageAction(type: 'AI_CHAT_GENERATION' | 'PDF
   } catch (err) {
     console.warn('Failed to record feature usage:', err)
     return { success: false }
+  }
+}
+
+/**
+ * Toggle subscription auto-renewal (updates cancelAtPeriodEnd on user_subscriptions).
+ */
+export async function toggleAutoRenewAction(autoRenew: boolean) {
+  try {
+    const session = await auth()
+    if (!session?.user?.id) {
+      return { success: false, error: 'Unauthorized' }
+    }
+
+    const now = new Date().toISOString()
+    const { error } = await supabaseAdmin
+      .from('user_subscriptions')
+      .update({
+        cancelAtPeriodEnd: !autoRenew,
+        updatedAt: now,
+      })
+      .eq('userId', session.user.id)
+
+    if (error) {
+      throw new Error(error.message)
+    }
+
+    revalidatePath('/pricing')
+    revalidatePath('/dashboard')
+    revalidatePath('/settings')
+
+    return { success: true, autoRenew }
+  } catch (error: unknown) {
+    return {
+      success: false,
+      error: error instanceof Error ? error.message : 'Failed to update auto-renewal',
+    }
+  }
+}
+
+export interface UserTransaction {
+  id: string
+  transactionId: string
+  amount: number
+  currency: string
+  status: string
+  gateway: string
+  billingCycle: string
+  paymentMethod?: string | null
+  createdAt: string
+  planPackageId?: string | null
+  planName: string
+}
+
+/**
+ * Fetch all payment transactions for the authenticated user.
+ */
+export async function getUserTransactionsAction(): Promise<{
+  success: boolean
+  data?: UserTransaction[]
+  error?: string
+}> {
+  try {
+    const session = await auth()
+    if (!session?.user?.id) {
+      return { success: false, error: 'Unauthorized' }
+    }
+
+    const { data, error } = await supabaseAdmin
+      .from('payment_transactions')
+      .select('id, transactionId, amount, currency, status, gateway, billingCycle, paymentMethod, createdAt, planPackageId, metadata, plan_packages(name)')
+      .eq('userId', session.user.id)
+      .order('createdAt', { ascending: false })
+
+    if (error) throw new Error(error.message)
+
+    const transactions: UserTransaction[] = (data ?? []).map((tx: Record<string, unknown>) => {
+      const pkg = tx.plan_packages as { name?: string } | null | undefined
+      const meta = tx.metadata as { planName?: string } | null | undefined
+      return {
+        id: String(tx.id),
+        transactionId: String(tx.transactionId),
+        amount: Number(tx.amount ?? 0),
+        currency: String(tx.currency ?? 'USD'),
+        status: String(tx.status ?? 'COMPLETED'),
+        gateway: String(tx.gateway ?? 'MANUAL'),
+        billingCycle: String(tx.billingCycle ?? 'monthly'),
+        paymentMethod: (tx.paymentMethod as string | null) ?? null,
+        createdAt: String(tx.createdAt),
+        planPackageId: (tx.planPackageId as string | null) ?? null,
+        planName: pkg?.name || meta?.planName || 'Subscription Plan',
+      }
+    })
+
+    return { success: true, data: transactions }
+  } catch (error: unknown) {
+    return {
+      success: false,
+      error: error instanceof Error ? error.message : 'Failed to fetch transactions',
+    }
+  }
+}
+
+/**
+ * Cancel a completed paid purchase within 48 hours and revert to the default Free plan.
+ */
+export async function cancelPurchaseWithin48HoursAction(transactionId: string) {
+  try {
+    const session = await auth()
+    if (!session?.user?.id) {
+      return { success: false, error: 'Unauthorized' }
+    }
+
+    const userId = session.user.id
+    const { data: tx, error: fetchErr } = await supabaseAdmin
+      .from('payment_transactions')
+      .select('*')
+      .eq('id', transactionId)
+      .eq('userId', userId)
+      .maybeSingle()
+
+    if (fetchErr || !tx) {
+      return { success: false, error: 'Transaction not found.' }
+    }
+
+    if (tx.status !== 'COMPLETED') {
+      return { success: false, error: 'Only completed payments are eligible for a refund.' }
+    }
+
+    const existingMeta =
+      typeof tx.metadata === 'object' && tx.metadata !== null
+        ? (tx.metadata as Record<string, unknown>)
+        : {}
+
+    const verifiedPaidAmount = Number(tx.amount ?? 0)
+    const recordedCharge =
+      typeof existingMeta.amountCharged === 'number' ? Number(existingMeta.amountCharged) : verifiedPaidAmount
+
+    if (verifiedPaidAmount <= 0 || Math.abs(verifiedPaidAmount - recordedCharge) > 0.01) {
+      return {
+        success: false,
+        error: 'Payment verification failed: no valid paid amount found for this transaction.',
+      }
+    }
+
+    const elapsedMs = Date.now() - new Date(tx.createdAt).getTime()
+    const fortyEightHoursMs = 48 * 60 * 60 * 1000
+    if (elapsedMs > fortyEightHoursMs) {
+      return {
+        success: false,
+        error: 'The 48-hour refund window for this purchase has expired.',
+      }
+    }
+
+    const now = new Date().toISOString()
+
+    const { error: updateTxErr } = await supabaseAdmin
+      .from('payment_transactions')
+      .update({
+        status: 'REFUNDED',
+        metadata: {
+          ...existingMeta,
+          cancelledWithin48h: true,
+          refundedAt: now,
+          refundAmount: verifiedPaidAmount,
+          refundCurrency: tx.currency || 'USD',
+          refundStatus: 'PROCESSED',
+          verifiedPaidAmount,
+        },
+        updatedAt: now,
+      })
+      .eq('id', tx.id)
+      .eq('userId', userId)
+
+    if (updateTxErr) throw new Error(updateTxErr.message)
+
+    // Revert user subscription to default active Free plan
+    let { data: defaultPlan } = await supabaseAdmin
+      .from('plan_packages')
+      .select('id')
+      .eq('isDefault', true)
+      .eq('isActive', true)
+      .maybeSingle()
+
+    if (!defaultPlan) {
+      const { data: cheapestPlan } = await supabaseAdmin
+        .from('plan_packages')
+        .select('id')
+        .eq('isActive', true)
+        .order('priceMonthly', { ascending: true })
+        .limit(1)
+        .maybeSingle()
+      defaultPlan = cheapestPlan
+    }
+
+    if (defaultPlan) {
+      await supabaseAdmin
+        .from('user_subscriptions')
+        .update({
+          planPackageId: defaultPlan.id,
+          status: 'active',
+          billingCycle: 'monthly',
+          currentPeriodStart: now,
+          currentPeriodEnd: null,
+          cancelAtPeriodEnd: false,
+          updatedAt: now,
+        })
+        .eq('userId', userId)
+    }
+
+    await supabaseAdmin.from('activity_logs').insert({
+      id: crypto.randomUUID(),
+      userId,
+      type: 'PURCHASE_REFUNDED_48H',
+      metadata: {
+        transactionId: tx.transactionId,
+        refundAmount: verifiedPaidAmount,
+        currency: tx.currency || 'USD',
+        refundedAt: now,
+      },
+      createdAt: now,
+    })
+
+    revalidatePath('/pricing')
+    revalidatePath('/dashboard')
+    revalidatePath('/templates')
+    revalidatePath('/resumes')
+    revalidatePath('/settings')
+
+    return {
+      success: true,
+      refundAmount: verifiedPaidAmount,
+      currency: String(tx.currency || 'USD'),
+      transactionId: String(tx.transactionId),
+    }
+  } catch (error: unknown) {
+    return {
+      success: false,
+      error: error instanceof Error ? error.message : 'Failed to cancel purchase',
+    }
   }
 }

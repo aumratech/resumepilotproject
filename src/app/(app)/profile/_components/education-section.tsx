@@ -1,14 +1,15 @@
 'use client'
 
-import { useState, useTransition, useEffect } from 'react'
-import { useForm, type FieldErrors } from 'react-hook-form'
+import { useId, useState, useTransition } from 'react'
+import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
 import { toast } from 'sonner'
 import { GraduationCap, Plus, Trash2, Save, Loader2, ChevronDown, ChevronUp } from 'lucide-react'
 import { motion, AnimatePresence } from 'framer-motion'
-import { cn, formatDateRange } from '@/lib/utils'
+import { cn } from '@/lib/utils'
 import { upsertEducation, deleteEducation } from '@/server/actions/profile.actions'
+import type { CollegeOption, DegreeOption } from './profile-client'
 
 const schema = z.object({
   id: z.string().optional().nullable(),
@@ -30,16 +31,23 @@ type FormData = z.infer<typeof schema>
 
 function EducationForm({
   defaultValues,
+  colleges = [],
+  degrees = [],
   onSave,
   onDelete,
   onCancel,
 }: {
   defaultValues?: Record<string, any>
+  colleges?: CollegeOption[]
+  degrees?: DegreeOption[]
   onSave: (saved?: Record<string, unknown>) => void
   onDelete?: () => void
   onCancel?: () => void
 }) {
   const [isPending, startTransition] = useTransition()
+  const collegesListId = useId()
+  const degreesListId = useId()
+  const branchesListId = useId()
 
   const { register, handleSubmit, watch, formState: { errors } } = useForm<FormData>({
     resolver: zodResolver(schema),
@@ -47,6 +55,15 @@ function EducationForm({
   })
 
   const isCurrent = watch('currentlyStudying')
+  const selectedDegreeValue = (watch('degree') || '').trim().toLowerCase()
+  const matchedDegree = degrees.find(
+    (d) =>
+      d.name.toLowerCase() === selectedDegreeValue ||
+      d.code.toLowerCase() === selectedDegreeValue
+  )
+  const branchOptions = matchedDegree
+    ? matchedDegree.branches
+    : degrees.flatMap((d) => d.branches)
 
   const router = useRouter()
   const onSubmit = (data: FormData) => {
@@ -82,29 +99,56 @@ function EducationForm({
           </label>
           <input
             placeholder="IIT Bombay, MIT, Stanford..."
+            list={colleges.length > 0 ? collegesListId : undefined}
             {...register('institution')}
             className={cn(
               'w-full rounded-xl border bg-background px-4 py-3 text-sm placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring transition-all',
               errors.institution ? 'border-destructive' : 'border-border'
             )}
           />
+          {colleges.length > 0 && (
+            <datalist id={collegesListId}>
+              {colleges.map((c) => (
+                <option
+                  key={c.id}
+                  value={c.name}
+                  label={[c.code, c.city, c.state].filter(Boolean).join(' • ') || undefined}
+                />
+              ))}
+            </datalist>
+          )}
           {errors.institution && <p className="mt-1 text-xs text-destructive">{errors.institution.message}</p>}
         </div>
 
         {[
-          { key: 'degree' as const, label: 'Degree', placeholder: 'B.Tech, M.S., MBA...' },
-          { key: 'branch' as const, label: 'Branch / Major', placeholder: 'Computer Science' },
-          { key: 'specialization' as const, label: 'Specialization', placeholder: 'AI & Machine Learning' },
+          { key: 'degree' as const, label: 'Degree', placeholder: 'B.Tech, M.S., MBA...', listId: degrees.length > 0 ? degreesListId : undefined },
+          { key: 'branch' as const, label: 'Branch / Major', placeholder: 'Computer Science', listId: branchOptions.length > 0 ? branchesListId : undefined },
+          { key: 'specialization' as const, label: 'Specialization', placeholder: 'AI & Machine Learning', listId: undefined },
         ].map((f) => (
           <div key={f.key}>
             <label className="block text-sm font-medium text-foreground mb-1.5">{f.label}</label>
             <input
               placeholder={f.placeholder}
+              list={f.listId}
               {...register(f.key)}
               className="w-full rounded-xl border border-border bg-background px-4 py-3 text-sm placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring transition-all"
             />
           </div>
         ))}
+        {degrees.length > 0 && (
+          <datalist id={degreesListId}>
+            {degrees.map((d) => (
+              <option key={d.id} value={d.code} label={d.name} />
+            ))}
+          </datalist>
+        )}
+        {branchOptions.length > 0 && (
+          <datalist id={branchesListId}>
+            {branchOptions.map((b) => (
+              <option key={b.id} value={b.name} label={b.code || undefined} />
+            ))}
+          </datalist>
+        )}
 
         <div>
           <label className="block text-sm font-medium text-foreground mb-1.5">CGPA (0-10)</label>
@@ -198,18 +242,21 @@ import { useRouter } from 'next/navigation'
 
 interface EducationSectionProps {
   data: Record<string, unknown>[]
+  colleges?: CollegeOption[]
+  degrees?: DegreeOption[]
 }
 
-export function EducationSection({ data }: EducationSectionProps) {
+export function EducationSection({ data, colleges = [], degrees = [] }: EducationSectionProps) {
   const router = useRouter()
   const [items, setItems] = useState(data)
+  const [prevData, setPrevData] = useState(data)
+  if (data !== prevData) {
+    setPrevData(data)
+    setItems(data)
+  }
   const [expandedId, setExpandedId] = useState<string | null>(null)
   const [showNew, setShowNew] = useState(items.length === 0)
   const [, startTransition] = useTransition()
-
-  useEffect(() => {
-    setItems(data)
-  }, [data])
 
   const handleSave = (saved?: Record<string, unknown>) => {
     setExpandedId(null)
@@ -294,6 +341,8 @@ export function EducationSection({ data }: EducationSectionProps) {
                           ? new Date(edu.endDate as string).toISOString().slice(0, 7)
                           : undefined,
                       } as Partial<FormData>}
+                      colleges={colleges}
+                      degrees={degrees}
                       onSave={handleSave}
                       onDelete={() => handleDelete(edu.id as string)}
                     />
@@ -306,6 +355,8 @@ export function EducationSection({ data }: EducationSectionProps) {
 
         {showNew && (
           <EducationForm
+            colleges={colleges}
+            degrees={degrees}
             onSave={handleSave}
             onCancel={items.length > 0 ? () => setShowNew(false) : undefined}
           />

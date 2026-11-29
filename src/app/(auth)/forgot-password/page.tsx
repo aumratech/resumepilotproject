@@ -67,7 +67,7 @@ export default function ForgotPasswordPage() {
               </p>
 
               <p className="text-xs text-muted-foreground/80">
-                Click the link in the email to reset your password. If you don't see it, check your spam folder.
+                Click the link in the email to reset your password. If you don&apos;t see it, check your spam folder.
               </p>
               <div className="pt-4">
                 <Link

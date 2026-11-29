@@ -26,7 +26,7 @@ export function UnverifiedAccountView({ email }: { email: string }) {
   }
 
   const handleRefresh = () => {
-    window.location.reload()
+    window.location.href = '/dashboard'
   }
 
   return (

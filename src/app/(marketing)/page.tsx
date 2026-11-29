@@ -11,6 +11,8 @@ import { Footer } from './_components/footer'
 
 import { supabaseAdmin } from '@/lib/supabase'
 
+export const dynamic = 'force-dynamic'
+
 export const metadata: Metadata = {
   title: 'ResumeAI — AI-Powered Resume Builder',
   description:

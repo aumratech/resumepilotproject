@@ -9,26 +9,40 @@ export default async function ProfilePage() {
   const session = await auth()
   if (!session?.user?.id) redirect('/login')
 
-  // 1. Attempt to fetch profile with all related entities
-  let { data: rawProfile, error } = await supabaseAdmin
-    .from('profiles')
-    .select(`
-      *,
-      personal_info(*),
-      educations(*),
-      experiences(*),
-      internships(*),
-      projects(*, project_role_tags(*)),
-      skills(*),
-      certifications(*),
-      achievements(*),
-      publications(*),
-      volunteer_experiences(*),
-      extracurriculars(*),
-      resume_preferences(*)
-    `)
-    .eq('userId', session.user.id)
-    .maybeSingle()
+  // 1. Attempt to fetch profile with all related entities, plus active colleges & degrees in parallel
+  const [{ data: initialProfile, error }, collegesRes, degreesRes] = await Promise.all([
+    supabaseAdmin
+      .from('profiles')
+      .select(`
+        *,
+        personal_info(*),
+        educations(*),
+        experiences(*),
+        internships(*),
+        projects(*, project_role_tags(*)),
+        skills(*),
+        certifications(*),
+        achievements(*),
+        publications(*),
+        volunteer_experiences(*),
+        extracurriculars(*),
+        resume_preferences(*)
+      `)
+      .eq('userId', session.user.id)
+      .maybeSingle(),
+    supabaseAdmin
+      .from('colleges')
+      .select('id, name, code, city, state, country, tier')
+      .eq('isActive', true)
+      .order('name', { ascending: true }),
+    supabaseAdmin
+      .from('degrees')
+      .select('id, name, code, type, degree_branches(id, name, code, isActive)')
+      .eq('isActive', true)
+      .order('name', { ascending: true }),
+  ])
+
+  let rawProfile = initialProfile
 
   if (error) {
     console.warn('Profile primary query error, using fallback select:', error.message)
@@ -158,5 +172,36 @@ export default async function ProfilePage() {
       }
     : null
 
-  return <ProfileClient profile={profile} userId={session.user.id} />
+  const colleges = (collegesRes.data ?? []) as Array<{
+    id: string
+    name: string
+    code?: string | null
+    city?: string | null
+    state?: string | null
+    country?: string | null
+    tier?: string | null
+  }>
+
+  const degrees = ((degreesRes.data ?? []) as Array<{
+    id: string
+    name: string
+    code: string
+    type: string
+    degree_branches?: Array<{ id: string; name: string; code?: string | null; isActive?: boolean }>
+  }>).map((d) => ({
+    id: d.id,
+    name: d.name,
+    code: d.code,
+    type: d.type,
+    branches: (d.degree_branches ?? []).filter((b) => b.isActive !== false),
+  }))
+
+  return (
+    <ProfileClient
+      profile={profile}
+      userId={session.user.id}
+      colleges={colleges}
+      degrees={degrees}
+    />
+  )
 }

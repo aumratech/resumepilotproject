@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useTransition, useEffect } from 'react'
+import { useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
 import { toast } from 'sonner'
 import { Zap, Plus, X, Loader2 } from 'lucide-react'
@@ -27,13 +27,14 @@ interface SkillsSectionProps {
 export function SkillsSection({ data }: SkillsSectionProps) {
   const router = useRouter()
   const [skills, setSkills] = useState(data)
+  const [prevData, setPrevData] = useState(data)
+  if (data !== prevData) {
+    setPrevData(data)
+    setSkills(data)
+  }
   const [newSkillName, setNewSkillName] = useState('')
   const [newSkillCategory, setNewSkillCategory] = useState('OTHER')
   const [isPending, startTransition] = useTransition()
-
-  useEffect(() => {
-    setSkills(data)
-  }, [data])
 
   const grouped = SKILL_CATEGORIES.reduce((acc, cat) => {
     acc[cat.value] = skills.filter((s) => (s.category as string) === cat.value)

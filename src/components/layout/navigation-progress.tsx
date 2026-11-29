@@ -9,11 +9,12 @@ export function NavigationProgress() {
   const [loading, setLoading] = useState(false)
 
   useEffect(() => {
-    setLoading(true)
-    const timer = setTimeout(() => {
-      setLoading(false)
-    }, 400)
-    return () => clearTimeout(timer)
+    const startTimer = setTimeout(() => setLoading(true), 0)
+    const endTimer = setTimeout(() => setLoading(false), 400)
+    return () => {
+      clearTimeout(startTimer)
+      clearTimeout(endTimer)
+    }
   }, [pathname, searchParams])
 
   if (!loading) return null

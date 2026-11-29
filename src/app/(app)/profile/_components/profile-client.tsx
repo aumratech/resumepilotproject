@@ -16,12 +16,17 @@ import {
   ChevronRight,
 } from 'lucide-react'
 import { cn } from '@/lib/utils'
-import { useSearchParams, useRouter } from 'next/navigation'
+import { useSearchParams } from 'next/navigation'
 import { PersonalInfoSection } from './personal-info-section'
 import { EducationSection } from './education-section'
 import { ExperienceSection } from './experience-section'
 import { ProjectsSection } from './projects-section'
 import { SkillsSection } from './skills-section'
+import { CertificationsSection } from './certifications-section'
+import { AchievementsSection } from './achievements-section'
+import { PublicationsSection } from './publications-section'
+import { VolunteerSection } from './volunteer-section'
+import { PreferencesSection } from './preferences-section'
 
 const sections = [
   { id: 'personal', label: 'Personal Info', icon: User, color: 'text-blue-500' },
@@ -36,18 +41,42 @@ const sections = [
   { id: 'preferences', label: 'Preferences', icon: FileText, color: 'text-slate-500' },
 ]
 
+export interface CollegeOption {
+  id: string
+  name: string
+  code?: string | null
+  city?: string | null
+  state?: string | null
+  country?: string | null
+  tier?: string | null
+}
+
+export interface DegreeOption {
+  id: string
+  name: string
+  code: string
+  type: string
+  branches: Array<{ id: string; name: string; code?: string | null }>
+}
+
 interface ProfileClientProps {
   profile: Record<string, unknown> | null
   userId: string
+  colleges?: CollegeOption[]
+  degrees?: DegreeOption[]
 }
 
-export function ProfileClient({ profile, userId }: ProfileClientProps) {
-  const router = useRouter()
+export function ProfileClient({ profile, userId, colleges = [], degrees = [] }: ProfileClientProps) {
   const searchParams = useSearchParams()
-  const activeSection = searchParams.get('tab') || 'personal'
+  const [activeSection, setActiveSection] = useState(
+    () => searchParams.get('tab') || 'personal'
+  )
 
   const handleTabChange = (sectionId: string) => {
-    router.replace(`/profile?tab=${sectionId}`, { scroll: false })
+    setActiveSection(sectionId)
+    if (typeof window !== 'undefined') {
+      window.history.replaceState(null, '', `/profile?tab=${sectionId}`)
+    }
   }
 
   const completionScore = profile
@@ -157,6 +186,8 @@ export function ProfileClient({ profile, userId }: ProfileClientProps) {
             {activeSection === 'education' && (
               <EducationSection
                 data={((profile as Record<string, unknown> | null)?.educations as Record<string, unknown>[]) ?? []}
+                colleges={colleges}
+                degrees={degrees}
               />
             )}
             {activeSection === 'experience' && (
@@ -174,20 +205,30 @@ export function ProfileClient({ profile, userId }: ProfileClientProps) {
                 data={((profile as Record<string, unknown> | null)?.skills as Record<string, unknown>[]) ?? []}
               />
             )}
-            {!['personal', 'education', 'experience', 'projects', 'skills'].includes(activeSection) && (
-              <div className="flex flex-col items-center justify-center py-20 text-center">
-                <div className="h-16 w-16 rounded-2xl bg-muted flex items-center justify-center mb-4">
-                  {(() => {
-                    const section = sections.find((s) => s.id === activeSection)
-                    const Icon = section?.icon ?? FileText
-                    return <Icon size={28} className="text-muted-foreground" />
-                  })()}
-                </div>
-                <h3 className="font-semibold text-foreground mb-2">
-                  {sections.find((s) => s.id === activeSection)?.label} section
-                </h3>
-                <p className="text-sm text-muted-foreground">Coming soon in the next update.</p>
-              </div>
+            {activeSection === 'certifications' && (
+              <CertificationsSection
+                data={((profile as Record<string, unknown> | null)?.certifications as Record<string, unknown>[]) ?? []}
+              />
+            )}
+            {activeSection === 'achievements' && (
+              <AchievementsSection
+                data={((profile as Record<string, unknown> | null)?.achievements as Record<string, unknown>[]) ?? []}
+              />
+            )}
+            {activeSection === 'publications' && (
+              <PublicationsSection
+                data={((profile as Record<string, unknown> | null)?.publications as Record<string, unknown>[]) ?? []}
+              />
+            )}
+            {activeSection === 'volunteer' && (
+              <VolunteerSection
+                data={((profile as Record<string, unknown> | null)?.volunteerExp as Record<string, unknown>[]) ?? []}
+              />
+            )}
+            {activeSection === 'preferences' && (
+              <PreferencesSection
+                data={(profile as Record<string, unknown> | null)?.resumePreferences as Record<string, unknown> | null | undefined}
+              />
             )}
           </motion.div>
         </AnimatePresence>

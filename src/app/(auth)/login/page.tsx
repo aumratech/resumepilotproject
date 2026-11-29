@@ -2,6 +2,7 @@
 
 import { signIn } from 'next-auth/react'
 import { useState } from 'react'
+import { useRouter } from 'next/navigation'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
@@ -18,6 +19,7 @@ const loginSchema = z.object({
 type LoginFormData = z.infer<typeof loginSchema>
 
 export default function LoginPage() {
+  const router = useRouter()
   const [showPassword, setShowPassword] = useState(false)
   const [isLoading, setIsLoading] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
@@ -54,7 +56,8 @@ export default function LoginPage() {
         setError('Invalid email or password')
         setIsLoading(null)
       } else {
-        window.location.href = '/dashboard'
+        router.push('/dashboard')
+        router.refresh()
       }
     } catch {
       setError('Something went wrong. Please try again.')

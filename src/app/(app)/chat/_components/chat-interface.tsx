@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useRef, useEffect, useTransition } from 'react'
+import { useState, useRef, useEffect } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import {
   Send,
@@ -10,7 +10,6 @@ import {
   Loader2,
   Bot,
   User,
-  FileText,
   ChevronLeft,
   ChevronRight,
   Trash2,
@@ -243,8 +242,8 @@ export function ChatInterface({
   const textareaRef = useRef<HTMLTextAreaElement>(null)
 
   useEffect(() => {
-    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' })
-  }, [messages, streamingContent])
+    messagesEndRef.current?.scrollIntoView({ behavior: isStreaming ? 'auto' : 'smooth' })
+  }, [messages, streamingContent, isStreaming])
 
   const handleNewChatClick = () => {
     setActiveChatId(null)
@@ -276,6 +275,7 @@ export function ChatInterface({
     const existing = chats.find((c) => c.id === chatId)
     if (existing?.messages && existing.messages.length > 0) {
       setMessages(existing.messages)
+      return
     }
 
     try {
@@ -343,16 +343,23 @@ export function ChatInterface({
 
     // Add user message optimistically
     const userMsg: Message = {
-      id: `temp-${Date.now()}`,
+      id: `temp-${crypto.randomUUID()}`,
       role: 'USER',
       content: text,
       createdAt: new Date().toISOString(),
     }
     setMessages((prev) => [...prev, userMsg])
+    setChats((prev) =>
+      prev.map((c) =>
+        c.id === currentChatId
+          ? { ...c, messages: [...(c.messages ?? []), userMsg] }
+          : c
+      )
+    )
 
-    // Save user message to DB
+    // Save user message to DB in background without blocking AI stream
     if (currentChatId) {
-      await fetch(`/api/chats/${currentChatId}/messages`, {
+      fetch(`/api/chats/${currentChatId}/messages`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ role: 'USER', content: text }),
@@ -378,19 +385,24 @@ export function ChatInterface({
         }),
       })
 
-      if (!res.ok) throw new Error('Failed to send message')
+      if (!res.ok) {
+        const errData = await res.json().catch(() => null)
+        throw new Error(errData?.error || 'Failed to send message')
+      }
 
       const reader = res.body?.getReader()
       const decoder = new TextDecoder()
       let fullContent = ''
+      let buffer = ''
 
       if (reader) {
         while (true) {
           const { done, value } = await reader.read()
           if (done) break
 
-          const chunk = decoder.decode(value)
-          const lines = chunk.split('\n')
+          buffer += decoder.decode(value, { stream: true })
+          const lines = buffer.split('\n')
+          buffer = lines.pop() ?? ''
 
           for (const line of lines) {
             if (line.startsWith('data: ')) {
@@ -408,17 +420,24 @@ export function ChatInterface({
         }
       }
 
-      // Add AI message to messages list
+      // Add AI message to messages list and chat cache
       const aiMsg: Message = {
-        id: `ai-${Date.now()}`,
+        id: `ai-${crypto.randomUUID()}`,
         role: 'ASSISTANT',
         content: fullContent,
         createdAt: new Date().toISOString(),
       }
       setMessages((prev) => [...prev, aiMsg])
+      setChats((prev) =>
+        prev.map((c) =>
+          c.id === currentChatId
+            ? { ...c, messages: [...(c.messages ?? []), aiMsg] }
+            : c
+        )
+      )
       setStreamingContent('')
-    } catch {
-      toast.error('Failed to send message. Please try again.')
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : 'Failed to send message. Please try again.')
     } finally {
       setIsStreaming(false)
     }

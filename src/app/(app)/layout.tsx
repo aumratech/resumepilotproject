@@ -21,11 +21,19 @@ export default async function AppLayout({
       .from('users')
       .select('email, emailVerified')
       .eq('id', session.user.id)
-      .single(),
+      .maybeSingle(),
     getUserPlanAction(),
   ])
 
-  const dbUser = userRes.data
+  let dbUser = userRes.data
+  if (!dbUser && session.user.email) {
+    const { data: userByEmail } = await supabaseAdmin
+      .from('users')
+      .select('email, emailVerified')
+      .ilike('email', session.user.email)
+      .maybeSingle()
+    dbUser = userByEmail
+  }
 
   // Block all navigation options until email is verified
   if (!dbUser?.emailVerified) {

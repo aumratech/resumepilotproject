@@ -15,20 +15,19 @@ function VerifyContent() {
   const token = searchParams.get('token')
   const email = searchParams.get('email')
 
-  const [status, setStatus] = useState<'verifying' | 'success' | 'error'>('verifying')
-  const [errorMessage, setErrorMessage] = useState<string | null>(null)
+  const hasValidParams = Boolean(token && email)
+  const [status, setStatus] = useState<'verifying' | 'success' | 'error'>(
+    hasValidParams ? 'verifying' : 'error'
+  )
+  const [errorMessage, setErrorMessage] = useState<string | null>(
+    hasValidParams ? null : 'Verification link is invalid or missing required parameters.'
+  )
   const [isResending, setIsResending] = useState(false)
   const hasExecutedRef = useRef(false)
 
   useEffect(() => {
-    if (hasExecutedRef.current) return
+    if (hasExecutedRef.current || !token || !email) return
     hasExecutedRef.current = true
-
-    if (!token || !email) {
-      setStatus('error')
-      setErrorMessage('Verification link is invalid or missing required parameters.')
-      return
-    }
 
     async function handleVerify() {
       try {

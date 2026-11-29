@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useTransition, useEffect } from 'react'
+import { useState, useTransition } from 'react'
 import { useForm, type FieldErrors } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
@@ -205,13 +205,14 @@ interface ExperienceSectionProps {
 export function ExperienceSection({ data }: ExperienceSectionProps) {
   const router = useRouter()
   const [items, setItems] = useState(data)
+  const [prevData, setPrevData] = useState(data)
+  if (data !== prevData) {
+    setPrevData(data)
+    setItems(data)
+  }
   const [expandedId, setExpandedId] = useState<string | null>(null)
   const [showNew, setShowNew] = useState(items.length === 0)
   const [, startTransition] = useTransition()
-
-  useEffect(() => {
-    setItems(data)
-  }, [data])
 
   const handleSave = (saved?: Record<string, unknown>) => {
     setExpandedId(null)

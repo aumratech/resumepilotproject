@@ -9,18 +9,45 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
   }
 
-  const { messages, chatId, profileSummary } = await req.json()
+  const { messages, chatId } = await req.json()
 
   if (!messages || !Array.isArray(messages)) {
     return NextResponse.json({ error: 'Invalid messages' }, { status: 400 })
   }
 
-  // Check subscription and AI generation quota
-  let { data: userSub } = await supabaseAdmin
-    .from('user_subscriptions')
-    .select('*, plan_packages(*)')
-    .eq('userId', session.user.id)
-    .maybeSingle()
+  const startOfMonth = new Date()
+  startOfMonth.setDate(1)
+  startOfMonth.setHours(0, 0, 0, 0)
+
+  // Fetch subscription, monthly usage, and user profile in parallel
+  const [subRes, usageRes, profileRes] = await Promise.all([
+    supabaseAdmin
+      .from('user_subscriptions')
+      .select('*, plan_packages(*)')
+      .eq('userId', session.user.id)
+      .maybeSingle(),
+    supabaseAdmin
+      .from('activity_logs')
+      .select('*', { count: 'exact', head: true })
+      .eq('userId', session.user.id)
+      .eq('type', 'AI_CHAT_GENERATION')
+      .gte('createdAt', startOfMonth.toISOString()),
+    supabaseAdmin
+      .from('profiles')
+      .select(`
+        *,
+        personal_info(*),
+        experiences(*),
+        projects(*),
+        skills(*),
+        educations(*),
+        certifications(*)
+      `)
+      .eq('userId', session.user.id)
+      .maybeSingle(),
+  ])
+
+  let userSub = subRes.data
 
   if (!userSub) {
     const { data: defaultPlan } = await supabaseAdmin
@@ -48,22 +75,13 @@ export async function POST(req: Request) {
     }
   }
 
-  const planPackage = (userSub as any)?.plan_packages
+  const planPackage = (userSub as Record<string, unknown> | null)?.plan_packages as Record<string, unknown> | undefined
   const maxAiGenerations =
-    (userSub as any)?.customMaxAiGenerations ??
-    planPackage?.maxAiGenerations ??
+    ((userSub as Record<string, unknown> | null)?.customMaxAiGenerations as number | null | undefined) ??
+    (planPackage?.maxAiGenerations as number | undefined) ??
     10
 
-  const startOfMonth = new Date()
-  startOfMonth.setDate(1)
-  startOfMonth.setHours(0, 0, 0, 0)
-
-  const { count: usedAiCount } = await supabaseAdmin
-    .from('activity_logs')
-    .select('*', { count: 'exact', head: true })
-    .eq('userId', session.user.id)
-    .eq('type', 'AI_CHAT_GENERATION')
-    .gte('createdAt', startOfMonth.toISOString())
+  const usedAiCount = usageRes.count
 
   if (maxAiGenerations !== -1 && (usedAiCount ?? 0) >= maxAiGenerations) {
     return NextResponse.json(
@@ -75,20 +93,7 @@ export async function POST(req: Request) {
     )
   }
 
-  // Fetch full profile from database
-  const { data: profile } = await supabaseAdmin
-    .from('profiles')
-    .select(`
-      *,
-      personal_info(*),
-      experiences(*),
-      projects(*),
-      skills(*),
-      educations(*),
-      certifications(*)
-    `)
-    .eq('userId', session.user.id)
-    .maybeSingle()
+  const profile = profileRes.data
 
   // Normalize profile shape for AI context
   const normalizedProfile = profile
