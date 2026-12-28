@@ -12,7 +12,7 @@ import {
   TrendingUp,
   Zap,
   BookOpen,
-  Crown,
+  CreditCard,
   ArrowRight,
   BookmarkCheck,
   CheckCircle2,
@@ -125,7 +125,7 @@ const quickActions = [
 const activityMeta: Record<string, { label: string; icon: typeof Clock }> = {
   AI_CHAT_GENERATION: { label: 'AI Chat Prompt', icon: Sparkles },
   PDF_DOWNLOAD: { label: 'Resume PDF Downloaded', icon: Download },
-  PLAN_PURCHASE: { label: 'Plan Upgraded', icon: Crown },
+  PLAN_PURCHASE: { label: 'Plan Upgraded', icon: CreditCard },
   resume_generated: { label: 'Resume Generated', icon: FileText },
   chat_created: { label: 'Chat Started', icon: MessageSquare },
   profile_updated: { label: 'Profile Updated', icon: User },
@@ -156,7 +156,7 @@ function UsageBar({
         <div
           className={cn(
             'h-full rounded-full transition-all duration-300',
-            unlimited ? 'bg-emerald-500' : pct >= 90 ? 'bg-amber-500' : 'bg-primary'
+            unlimited ? 'bg-emerald-500' : pct >= 90 ? 'bg-destructive' : 'bg-primary'
           )}
           style={{ width: `${unlimited ? 100 : pct}%` }}
         />
@@ -338,7 +338,7 @@ export function DashboardClient({
           <div className="premium-card p-4 space-y-2">
             <div className="flex items-center justify-between">
               <p className="text-xs font-medium text-muted-foreground">Skills Added</p>
-              <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-amber-500/10 text-amber-500">
+              <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-primary/10 text-primary">
                 <Zap size={14} />
               </div>
             </div>
@@ -391,13 +391,8 @@ export function DashboardClient({
             <div className="premium-card p-5 space-y-4">
               <div className="flex items-center justify-between gap-3">
                 <div className="flex items-center gap-2.5">
-                  <div
-                    className={cn(
-                      'flex h-8 w-8 items-center justify-center rounded-lg',
-                      isPremium ? 'bg-amber-500/15 text-amber-500' : 'bg-primary/10 text-primary'
-                    )}
-                  >
-                    {isPremium ? <Crown size={16} /> : <Sparkles size={16} />}
+                  <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary/10 text-primary">
+                    {isPremium ? <CreditCard size={16} /> : <Sparkles size={16} />}
                   </div>
                   <div>
                     <p className="text-sm font-semibold text-foreground">

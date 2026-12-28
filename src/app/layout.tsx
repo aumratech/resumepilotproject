@@ -1,7 +1,8 @@
-import type { Metadata } from 'next'
+import type { Metadata, Viewport } from 'next'
 import { Inter, Outfit } from 'next/font/google'
 import './globals.css'
 import { Providers } from '@/components/providers'
+import { PwaRegister } from '@/components/pwa-register'
 
 const inter = Inter({
   subsets: ['latin'],
@@ -15,14 +16,27 @@ const outfit = Outfit({
   display: 'swap',
 })
 
+export const viewport: Viewport = {
+  themeColor: '#0F172A',
+  width: 'device-width',
+  initialScale: 1,
+}
+
 export const metadata: Metadata = {
   title: {
-    default: 'ResumeAI — AI-Powered Resume Builder',
-    template: '%s | ResumeAI',
+    default: 'PadiCV — AI-Powered Resume Builder',
+    template: '%s | PadiCV',
+  },
+  applicationName: 'PadiCV',
+  appleWebApp: {
+    capable: true,
+    statusBarStyle: 'black-translucent',
+    title: 'PadiCV',
   },
   description:
-    'Build ATS-optimized resumes with AI. ResumeAI analyzes job descriptions, matches your profile, and generates professional resumes in seconds.',
+    'Build ATS-optimized resumes with AI. PadiCV analyzes job descriptions, matches your profile, and generates professional resumes in seconds.',
   keywords: [
+    'PadiCV',
     'AI resume builder',
     'ATS resume',
     'resume generator',
@@ -30,20 +44,20 @@ export const metadata: Metadata = {
     'career',
     'resume optimization',
   ],
-  authors: [{ name: 'ResumeAI' }],
-  creator: 'ResumeAI',
+  authors: [{ name: 'PadiCV by Aumra Corp' }],
+  creator: 'PadiCV by Aumra Corp',
   openGraph: {
     type: 'website',
     locale: 'en_US',
     url: process.env.NEXT_PUBLIC_APP_URL,
-    siteName: 'ResumeAI',
-    title: 'ResumeAI — AI-Powered Resume Builder',
+    siteName: 'PadiCV',
+    title: 'PadiCV — AI-Powered Resume Builder',
     description:
       'Build ATS-optimized resumes with AI. Analyze JDs, match skills, generate resumes in seconds.',
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'ResumeAI — AI-Powered Resume Builder',
+    title: 'PadiCV — AI-Powered Resume Builder',
     description: 'Build ATS-optimized resumes with AI.',
   },
   robots: {
@@ -64,6 +78,7 @@ export default function RootLayout({
     <html lang="en" suppressHydrationWarning>
       <body className={`${inter.variable} ${outfit.variable} font-sans antialiased`}>
         <Providers>
+          <PwaRegister />
           <Suspense fallback={null}>
             <NavigationProgress />
           </Suspense>

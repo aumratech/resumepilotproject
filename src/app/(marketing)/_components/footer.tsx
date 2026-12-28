@@ -1,5 +1,5 @@
 import Link from 'next/link'
-import { Sparkles } from 'lucide-react'
+import { BrandLogo } from '@/components/brand-logo'
 
 export function Footer() {
   return (
@@ -8,11 +8,8 @@ export function Footer() {
         <div className="grid grid-cols-2 md:grid-cols-5 gap-8 mb-12">
           {/* Brand */}
           <div className="col-span-2">
-            <Link href="/" className="flex items-center gap-2.5 mb-4">
-              <div className="flex h-8 w-8 items-center justify-center rounded-lg brand-gradient shadow-brand-sm">
-                <Sparkles size={16} className="text-white" />
-              </div>
-              <span className="font-display font-bold text-base">ResumeAI</span>
+            <Link href="/" className="inline-flex items-center mb-4" aria-label="Padi CV by Aumra Corp">
+              <BrandLogo className="h-10 w-auto" />
             </Link>
             <p className="text-sm text-muted-foreground leading-relaxed max-w-xs mb-6">
               The AI Resume Operating System for students, freshers, and professionals.
@@ -101,7 +98,7 @@ export function Footer() {
 
         <div className="flex flex-col sm:flex-row items-center justify-between gap-4 pt-8 border-t border-border">
           <p className="text-sm text-muted-foreground">
-            © {new Date().getFullYear()} ResumeAI. All rights reserved.
+            © {new Date().getFullYear()} PadiCV by Aumra Corp. All rights reserved.
           </p>
           <p className="text-xs text-muted-foreground/60">
             Made with ❤️ for job seekers everywhere

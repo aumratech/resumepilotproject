@@ -103,7 +103,7 @@ export function AdminSidebar({
               className="flex items-center gap-1.5 whitespace-nowrap"
             >
               <span className="font-display font-bold text-base tracking-tight text-foreground">
-                ResumeAI
+                PadiCV
               </span>
               <span className="text-[10px] uppercase font-bold tracking-wider px-1.5 py-0.5 rounded bg-primary/10 text-primary border border-primary/20">
                 Admin
@@ -174,10 +174,15 @@ export function AdminSidebar({
             href="http://localhost:3000"
             target="_blank"
             rel="noreferrer"
+            onClick={(e) => {
+              e.preventDefault()
+              const url = `${window.location.protocol}//${window.location.hostname}:3000`
+              window.open(url, '_blank', 'noopener,noreferrer')
+            }}
             className={cn(
               'group flex items-center gap-3 rounded-lg px-3 py-2 text-xs font-medium transition-all text-muted-foreground hover:bg-sidebar-accent hover:text-foreground'
             )}
-            title={collapsed ? 'Main App (localhost:3000)' : undefined}
+            title={collapsed ? 'Main App (Port 3000)' : undefined}
           >
             <ExternalLink size={16} className="shrink-0 text-emerald-500" />
             {!collapsed && (

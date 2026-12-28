@@ -3,6 +3,7 @@
 import { auth } from '@/lib/auth'
 import { supabaseAdmin } from '@/lib/supabase'
 import { revalidatePath } from 'next/cache'
+import { computeRealAtsScore } from '@/lib/ats-score'
 
 export async function deleteResumeAction(resumeId: string) {
   const session = await auth()
@@ -161,15 +162,35 @@ export async function createTailoredResumeAction(data: {
   const rawPi = (profile as any)?.personal_info
   const personalInfoObj = Array.isArray(rawPi) ? rawPi[0] ?? {} : rawPi ?? {}
 
+  const chosenProjects = selectedProjList.length > 0 ? selectedProjList : projects
+  const chosenSkills = selectedSkillList.length > 0 ? selectedSkillList : skills
+  const experiencesList = (profile as any)?.experiences ?? []
+  const educationsList = (profile as any)?.educations ?? []
+  const certificationsList = (profile as any)?.certifications ?? []
+
+  // Deterministic real ATS score matching Chat AI analysis (never random)
+  const atsResult = computeRealAtsScore(
+    {
+      skills,
+      projects,
+      experiences: experiencesList,
+      educations: educationsList,
+      certifications: certificationsList,
+    },
+    data.jdText
+  )
+
   const resumeContent = {
     personalInfo: personalInfoObj,
-    experiences: (profile as any)?.experiences ?? [],
-    projects: selectedProjList.length > 0 ? selectedProjList : projects,
-    skills: selectedSkillList.length > 0 ? selectedSkillList : skills,
-    educations: (profile as any)?.educations ?? [],
-    certifications: (profile as any)?.certifications ?? [],
+    experiences: experiencesList,
+    projects: chosenProjects,
+    skills: chosenSkills,
+    educations: educationsList,
+    certifications: certificationsList,
     targetRole,
-    atsScore: Math.floor(Math.random() * 12) + 86,
+    atsScore: atsResult.score,
+    matchedSkills: atsResult.matchedSkills,
+    missingSkills: atsResult.missingSkills,
   }
 
   const now = new Date().toISOString()

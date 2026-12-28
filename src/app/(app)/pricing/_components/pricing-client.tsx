@@ -5,7 +5,6 @@ import { motion, AnimatePresence } from 'framer-motion'
 import {
   Check,
   X,
-  Crown,
   ShieldCheck,
   Zap,
   ArrowRight,
@@ -80,7 +79,7 @@ function QuotaRow({ label, used, limit }: { label: string; used: number; limit: 
         <div
           className={cn(
             'h-full rounded-full transition-all duration-300',
-            unlimited ? 'bg-emerald-500' : pct >= 90 ? 'bg-amber-500' : 'bg-primary'
+            unlimited ? 'bg-emerald-500' : pct >= 90 ? 'bg-destructive' : 'bg-primary'
           )}
           style={{ width: `${unlimited ? 100 : pct}%` }}
         />
@@ -278,22 +277,15 @@ export function PricingClient({
           className={cn(
             'premium-card p-6 md:p-7 border',
             activePlan.isPremium
-              ? 'border-amber-500/30 bg-gradient-to-br from-card via-card to-amber-500/[0.04]'
+              ? 'border-primary/30 bg-gradient-to-br from-card via-card to-primary/[0.03]'
               : 'border-border bg-card'
           )}
         >
           <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
             <div className="space-y-2">
               <div className="flex items-center gap-2.5 flex-wrap">
-                <div
-                  className={cn(
-                    'flex h-9 w-9 items-center justify-center rounded-xl',
-                    activePlan.isPremium
-                      ? 'bg-amber-500/15 text-amber-500'
-                      : 'bg-primary/10 text-primary'
-                  )}
-                >
-                  {activePlan.isPremium ? <Crown size={18} /> : <Sparkles size={18} />}
+                <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary/10 text-primary">
+                  {activePlan.isPremium ? <CreditCard size={18} /> : <Sparkles size={18} />}
                 </div>
                 <div>
                   <div className="flex items-center gap-2 flex-wrap">
@@ -305,7 +297,7 @@ export function PricingClient({
                         'inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider border',
                         autoRenewEnabled || !activePlan.isPremium
                           ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20'
-                          : 'bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/20'
+                          : 'bg-muted text-muted-foreground border-border'
                       )}
                     >
                       {activePlan.isPremium && !autoRenewEnabled ? 'Cancels at period end' : 'Active'}
@@ -429,7 +421,7 @@ export function PricingClient({
           {/* Header Banner */}
       <div className="text-center space-y-4 max-w-3xl mx-auto pt-2">
         <div className="inline-flex items-center gap-2 rounded-full border border-primary/20 bg-primary/10 px-3.5 py-1 text-xs font-bold text-primary shadow-sm">
-          <Crown size={14} />
+          <Sparkles size={14} />
           <span>Flexible Plans for Every Career Stage</span>
         </div>
 
@@ -504,8 +496,8 @@ export function PricingClient({
               )}
             >
               {plan.badge && (
-                <div className="absolute -top-3.5 left-1/2 -translate-x-1/2 px-4 py-1 rounded-full bg-gradient-to-r from-amber-500 to-orange-500 text-white font-black text-[11px] uppercase tracking-wider shadow-md flex items-center gap-1">
-                  <Star size={12} className="fill-white" />
+                <div className="absolute -top-3.5 left-1/2 -translate-x-1/2 px-4 py-1 rounded-full bg-primary text-primary-foreground font-bold text-[11px] uppercase tracking-wider shadow-md flex items-center gap-1">
+                  <Star size={12} className="fill-current" />
                   <span>{plan.badge}</span>
                 </div>
               )}
@@ -667,7 +659,7 @@ export function PricingClient({
               <div className="flex items-center justify-between pb-4 border-b border-border">
                 <div className="flex items-center gap-2">
                   <div className="h-9 w-9 rounded-xl bg-primary/10 flex items-center justify-center text-primary">
-                    <Crown size={20} />
+                    <CreditCard size={20} />
                   </div>
                   <div>
                     <h3 className="text-base font-bold text-foreground">Confirm Plan Upgrade</h3>
@@ -883,10 +875,10 @@ export function PricingClient({
               initial={{ scale: 0.9, y: 20, opacity: 0 }}
               animate={{ scale: 1, y: 0, opacity: 1 }}
               exit={{ scale: 0.9, y: 20, opacity: 0 }}
-              className="relative w-full max-w-md rounded-3xl border border-amber-500/40 bg-card p-7 shadow-2xl z-10 text-card-foreground text-center"
+              className="relative w-full max-w-md rounded-3xl border border-primary/30 bg-card p-7 shadow-2xl z-10 text-card-foreground text-center"
             >
-              <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-tr from-amber-500 to-yellow-400 text-slate-950 shadow-lg mb-4">
-                <Crown size={32} className="fill-slate-950" />
+              <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl brand-gradient text-white shadow-lg mb-4">
+                <CheckCircle2 size={32} />
               </div>
 
               <span className="rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30 px-3 py-1 text-xs font-black uppercase tracking-wider">
@@ -1105,7 +1097,7 @@ export function PricingClient({
                             tx.status === 'COMPLETED'
                               ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20'
                               : tx.status === 'CANCELLED' || tx.status === 'REFUNDED'
-                              ? 'bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/20'
+                              ? 'bg-muted text-muted-foreground border-border'
                               : 'bg-destructive/10 text-destructive border-destructive/20'
                           )}
                         >

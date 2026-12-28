@@ -75,7 +75,7 @@ export default function LoginPage() {
       <div className="mb-8">
         <h1 className="heading-display text-3xl text-foreground mb-2">Welcome back</h1>
         <p className="text-muted-foreground text-sm">
-          Sign in to your ResumeAI account
+          Sign in to your PadiCV account
         </p>
       </div>
 

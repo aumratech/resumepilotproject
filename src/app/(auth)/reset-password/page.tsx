@@ -209,7 +209,7 @@ export default function ResetPasswordPage() {
         transition={{ duration: 0.4 }}
         className="w-full max-w-md"
       >
-        <div className="relative rounded-2xl border border-border/50 bg-card/50 p-8 shadow-2xl backdrop-blur-xl">
+        <div className="relative rounded-2xl border border-border bg-card p-8 shadow-2xl">
           <Suspense fallback={<div className="flex justify-center p-8"><Loader2 className="h-8 w-8 animate-spin text-primary" /></div>}>
             <ResetPasswordContent />
           </Suspense>

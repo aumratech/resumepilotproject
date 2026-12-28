@@ -220,8 +220,8 @@ export function AchievementsSection({ data }: AchievementsSectionProps) {
   return (
     <div className="space-y-6">
       <div className="flex items-center gap-3 mb-6">
-        <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-amber-500/10">
-          <Trophy size={20} className="text-amber-500" />
+        <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary/10">
+          <Trophy size={20} className="text-primary" />
         </div>
         <div>
           <h2 className="font-semibold text-foreground text-lg">Achievements & Awards</h2>

@@ -22,12 +22,12 @@ export async function sendWelcomeEmail({
     const { data, error } = await resend.emails.send({
       from: fromEmail,
       to: [email],
-      subject: 'Welcome to ResumeAI! 🚀',
+      subject: 'Welcome to PadiCV! 🚀',
       html: `
         <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px; color: #333;">
-          <h2 style="color: #4f46e5;">Welcome to ResumeAI, ${recipientName}!</h2>
+          <h2 style="color: #4f46e5;">Welcome to PadiCV, ${recipientName}!</h2>
           <p>We're thrilled to have you on board.</p>
-          <p>With ResumeAI, you can:</p>
+          <p>With PadiCV, you can:</p>
           <ul>
             <li>Create ATS-optimized resumes tailored to any job description</li>
             <li>Analyze your resume score against target job specs</li>
@@ -39,7 +39,7 @@ export async function sendWelcomeEmail({
             </a>
           </div>
           <p style="font-size: 12px; color: #666; margin-top: 40px;">
-            If you did not sign up for ResumeAI, please ignore this email.
+            If you did not sign up for PadiCV, please ignore this email.
           </p>
         </div>
       `,
@@ -78,11 +78,11 @@ export async function sendPasswordResetEmail({
     const { data, error } = await resend.emails.send({
       from: fromEmail,
       to: [email],
-      subject: 'Reset your ResumeAI password 🔒',
+      subject: 'Reset your PadiCV password 🔒',
       html: `
         <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px; color: #333;">
           <h2 style="color: #4f46e5;">Reset Your Password</h2>
-          <p>We received a request to reset your password for your ResumeAI account.</p>
+          <p>We received a request to reset your password for your PadiCV account.</p>
           <p>Click the button below to reset your password. This link is valid for 1 hour.</p>
           <div style="margin: 30px 0;">
             <a href="${resetLink}" style="background-color: #4f46e5; color: white; padding: 12px 24px; text-decoration: none; border-radius: 8px; font-weight: bold; display: inline-block;">
@@ -131,11 +131,11 @@ export async function sendVerificationEmail({
     const { data, error } = await resend.emails.send({
       from: fromEmail,
       to: [email],
-      subject: 'Verify your email address - ResumeAI ✉️',
+      subject: 'Verify your email address - PadiCV ✉️',
       html: `
         <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px; color: #333;">
           <h2 style="color: #4f46e5;">Verify Your Email Address</h2>
-          <p>Thank you for creating an account with ResumeAI!</p>
+          <p>Thank you for creating an account with PadiCV!</p>
           <p>Please click the button below to verify your email address and unlock full access to create and edit resumes.</p>
           <div style="margin: 30px 0;">
             <a href="${verifyLink}" style="background-color: #4f46e5; color: white; padding: 12px 24px; text-decoration: none; border-radius: 8px; font-weight: bold; display: inline-block;">
@@ -145,7 +145,7 @@ export async function sendVerificationEmail({
           <p style="font-size: 14px; color: #666;">Or copy and paste this link into your browser:</p>
           <p style="font-size: 13px; word-break: break-all; color: #4f46e5;">${verifyLink}</p>
           <p style="font-size: 12px; color: #666; margin-top: 40px;">
-            If you did not create an account on ResumeAI, please ignore this email.
+            If you did not create an account on PadiCV, please ignore this email.
           </p>
         </div>
       `,

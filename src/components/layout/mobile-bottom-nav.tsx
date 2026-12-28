@@ -4,11 +4,10 @@ import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import {
   LayoutDashboard,
-  User,
   MessageSquare,
   FileText,
-  Settings,
-  Crown,
+  BookmarkCheck,
+  User,
 } from 'lucide-react'
 import { cn } from '@/lib/utils'
 
@@ -16,8 +15,8 @@ const mobileNavItems = [
   { label: 'Home', href: '/dashboard', icon: LayoutDashboard },
   { label: 'AI Chat', href: '/chat', icon: MessageSquare },
   { label: 'Resumes', href: '/resumes', icon: FileText },
-  { label: 'Premium', href: '/pricing', icon: Crown },
-  { label: 'Settings', href: '/settings', icon: Settings },
+  { label: 'JDs', href: '/saved-jds', icon: BookmarkCheck },
+  { label: 'Profile', href: '/profile', icon: User },
 ]
 
 export function MobileBottomNav() {
@@ -36,13 +35,13 @@ export function MobileBottomNav() {
           >
             <div
               className={cn(
-                'flex h-10 w-10 items-center justify-center rounded-xl transition-all duration-200',
+                'flex h-9 w-9 items-center justify-center rounded-xl transition-all duration-150',
                 isActive
-                  ? 'bg-primary/10 text-primary shadow-brand-sm scale-110'
+                  ? 'bg-primary/10 text-primary'
                   : 'text-muted-foreground hover:text-foreground hover:bg-accent'
               )}
             >
-              <item.icon size={22} />
+              <item.icon size={20} />
             </div>
             <span
               className={cn(

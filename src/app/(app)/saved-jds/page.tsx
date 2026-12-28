@@ -7,7 +7,7 @@ import { SavedJdsClient } from './_components/saved-jds-client'
 import { EmailVerificationBanner } from '@/components/email-verification-banner'
 
 export const metadata: Metadata = {
-  title: 'Saved Job Descriptions | ResumeAI',
+  title: 'Saved Job Descriptions | PadiCV',
   description: 'Manage, analyze, and tailor resumes to your saved target job descriptions.',
 }
 

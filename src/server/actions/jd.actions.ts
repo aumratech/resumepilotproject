@@ -4,6 +4,7 @@ import { auth } from '@/lib/auth'
 import { supabaseAdmin } from '@/lib/supabase'
 import { analyzeJobDescription } from '@/lib/ai/openai'
 import { revalidatePath } from 'next/cache'
+import { computeRealAtsScore } from '@/lib/ats-score'
 
 export interface SavedJd {
   id: string
@@ -315,15 +316,33 @@ export async function createResumeFromSavedJdAction(jdId: string) {
   const rawPi = (profile as any)?.personal_info
   const personalInfoObj = Array.isArray(rawPi) ? rawPi[0] ?? {} : rawPi ?? {}
 
+  const experiencesList = (profile as any)?.experiences ?? []
+  const educationsList = (profile as any)?.educations ?? []
+  const certificationsList = (profile as any)?.certifications ?? []
+
+  // Deterministic real ATS score matching Chat AI analysis (never random)
+  const atsResult = computeRealAtsScore(
+    {
+      skills,
+      projects,
+      experiences: experiencesList,
+      educations: educationsList,
+      certifications: certificationsList,
+    },
+    jd.rawText
+  )
+
   const resumeContent = {
     personalInfo: personalInfoObj,
-    experiences: (profile as any)?.experiences ?? [],
+    experiences: experiencesList,
     projects,
     skills,
-    educations: (profile as any)?.educations ?? [],
-    certifications: (profile as any)?.certifications ?? [],
+    educations: educationsList,
+    certifications: certificationsList,
     targetRole,
-    atsScore: Math.floor(Math.random() * 10) + 88,
+    atsScore: atsResult.score,
+    matchedSkills: atsResult.matchedSkills,
+    missingSkills: atsResult.missingSkills,
   }
 
   const newResumeId = crypto.randomUUID()

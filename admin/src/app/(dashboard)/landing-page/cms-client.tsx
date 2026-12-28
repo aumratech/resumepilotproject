@@ -100,7 +100,7 @@ export function CmsClient({ initialConfigs }: { initialConfigs: any[] }) {
         {
           name: 'Sarah Chen',
           role: 'Software Engineer at Stripe',
-          quote: 'ResumeAI revamped my entire experience section in 5 minutes. Landed 4 interviews in week one!',
+          quote: 'PadiCV revamped my entire experience section in 5 minutes. Landed 4 interviews in week one!',
           avatar: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=150',
           rating: 5,
         },
@@ -120,11 +120,11 @@ export function CmsClient({ initialConfigs }: { initialConfigs: any[] }) {
     const s = getSection('faqs')
     return {
       title: s.title || 'Frequently Asked Questions',
-      subtitle: s.subtitle || 'Everything you need to know about ResumeAI.',
+      subtitle: s.subtitle || 'Everything you need to know about PadiCV.',
       badge: s.badge || '❓ Support & Clarity',
       items: (s.content?.items as any[]) || [
         {
-          question: 'Is ResumeAI really ATS friendly?',
+          question: 'Is PadiCV really ATS friendly?',
           answer: 'Yes! All templates follow strict single-column and multi-column clean hierarchy parsing standards.',
         },
         {
@@ -307,7 +307,7 @@ export function CmsClient({ initialConfigs }: { initialConfigs: any[] }) {
           </div>
           <div>
             <h1 className="text-base font-bold text-foreground">Dynamic Landing Page CMS</h1>
-            <p className="text-xs text-muted-foreground">All edits immediately reflect on the live application (http://localhost:3000)</p>
+            <p className="text-xs text-muted-foreground">All edits immediately reflect on the live application (port 3000)</p>
           </div>
         </div>
 
@@ -316,6 +316,11 @@ export function CmsClient({ initialConfigs }: { initialConfigs: any[] }) {
             href="http://localhost:3000"
             target="_blank"
             rel="noreferrer"
+            onClick={(e) => {
+              e.preventDefault()
+              const url = `${window.location.protocol}//${window.location.hostname}:3000`
+              window.open(url, '_blank', 'noopener,noreferrer')
+            }}
             className="px-3.5 py-2 rounded-xl border border-border bg-background hover:bg-muted text-xs font-semibold text-foreground flex items-center gap-1.5 transition-all"
           >
             <Eye className="w-3.5 h-3.5 text-primary" />
@@ -760,7 +765,7 @@ export function CmsClient({ initialConfigs }: { initialConfigs: any[] }) {
                         {
                           name: 'New Candidate',
                           role: 'Role at Company',
-                          quote: 'ResumeAI made my application process effortless...',
+                          quote: 'PadiCV made my application process effortless...',
                           rating: 5,
                         },
                       ],

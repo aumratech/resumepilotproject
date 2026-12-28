@@ -465,9 +465,9 @@ export function ResumeViewClient({ resume, profile }: ResumeViewClientProps) {
                 </div>
               </div>
             ) : (
-              <div className="rounded-xl border border-amber-500/20 bg-amber-500/5 p-4 text-center space-y-2">
-                <Lock size={24} className="mx-auto text-amber-500" />
-                <p className="text-xs font-medium text-amber-700 dark:text-amber-400">
+              <div className="rounded-xl border border-border bg-muted/40 p-4 text-center space-y-2">
+                <Lock size={24} className="mx-auto text-muted-foreground" />
+                <p className="text-xs font-medium text-foreground">
                   Public link generation is turned OFF.
                 </p>
                 <p className="text-[11px] text-muted-foreground">

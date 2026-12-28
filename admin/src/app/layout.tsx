@@ -3,7 +3,7 @@ import './globals.css'
 import { AdminProviders } from '@/components/providers'
 
 export const metadata: Metadata = {
-  title: 'ResumeAI — Master Admin Control Center',
+  title: 'PadiCV — Master Admin Control Center',
   description: 'Enterprise Administrative Dashboard for Landing Page CMS, Plans, Resumes, Payments, Colleges, Degrees, and Users',
 }
 

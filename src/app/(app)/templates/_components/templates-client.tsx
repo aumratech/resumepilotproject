@@ -5,10 +5,7 @@ import { motion } from 'framer-motion'
 import {
   Layers,
   Lock,
-  Unlock,
   Check,
-  Crown,
-  Sparkles,
   ArrowRight,
   Eye,
   Star,
@@ -83,8 +80,8 @@ const TEMPLATE_METADATA = [
     category: 'Leadership',
     description: 'High-impact layout with bold headline metrics and strategic impact sections.',
     tags: ['Director', 'VP', 'C-Suite'],
-    color: 'from-amber-600 to-yellow-600',
-    accent: '#d97706',
+    color: 'from-indigo-600 to-violet-600',
+    accent: '#4f46e5',
   },
   {
     id: 'CREATIVE',
@@ -167,7 +164,7 @@ export function TemplatesClient({
             href="/pricing"
             className="px-4 py-2 rounded-xl bg-primary text-primary-foreground text-xs font-bold shadow-brand-sm hover:opacity-90 transition-all flex items-center gap-1.5"
           >
-            <Crown size={14} />
+            <Lock size={14} />
             <span>Unlock All</span>
           </Link>
         </div>
@@ -230,7 +227,7 @@ export function TemplatesClient({
                     </span>
 
                     {isLocked ? (
-                      <span className="flex items-center gap-1 rounded-full bg-amber-500/90 text-slate-950 px-2 py-0.5 text-[10px] font-black uppercase shadow-sm">
+                      <span className="flex items-center gap-1 rounded-full bg-background/90 text-foreground px-2 py-0.5 text-[10px] font-bold uppercase shadow-sm">
                         <Lock size={10} />
                         Requires {requiredPlanName}
                       </span>
@@ -268,9 +265,9 @@ export function TemplatesClient({
                 {isLocked ? (
                   <button
                     onClick={() => handleTemplateClick(tmpl, true, lock)}
-                    className="w-full py-2.5 px-4 rounded-xl bg-amber-500/10 hover:bg-amber-500/20 border border-amber-500/30 text-amber-600 dark:text-amber-400 font-bold text-xs flex items-center justify-center gap-1.5 transition-all cursor-pointer"
+                    className="w-full py-2.5 px-4 rounded-xl bg-primary/10 hover:bg-primary/20 border border-primary/25 text-primary font-semibold text-xs flex items-center justify-center gap-1.5 transition-all cursor-pointer"
                   >
-                    <Crown size={14} className="fill-amber-500" />
+                    <Lock size={14} />
                     <span>Unlock with {requiredPlanName}</span>
                   </button>
                 ) : (
@@ -290,8 +287,8 @@ export function TemplatesClient({
                   onClick={() => handleTemplateClick(tmpl, true, lock)}
                   className="absolute inset-0 bg-background/30 backdrop-blur-[1px] cursor-pointer opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center p-6 text-center"
                 >
-                  <div className="p-3 rounded-2xl bg-card border border-amber-500/40 shadow-xl space-y-1">
-                    <Lock size={20} className="text-amber-500 mx-auto mb-1" />
+                  <div className="p-3 rounded-2xl bg-card border border-primary/30 shadow-xl space-y-1">
+                    <Lock size={20} className="text-primary mx-auto mb-1" />
                     <p className="text-xs font-bold text-foreground">Template Locked</p>
                     <p className="text-[10px] text-muted-foreground">Click to upgrade your plan</p>
                   </div>

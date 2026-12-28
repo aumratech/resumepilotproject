@@ -14,7 +14,7 @@ import { supabaseAdmin } from '@/lib/supabase'
 export const dynamic = 'force-dynamic'
 
 export const metadata: Metadata = {
-  title: 'ResumeAI — AI-Powered Resume Builder',
+  title: 'PadiCV — AI-Powered Resume Builder',
   description:
     'Build ATS-optimized resumes with AI. Analyze job descriptions, match your profile, and generate professional resumes in seconds.',
 }

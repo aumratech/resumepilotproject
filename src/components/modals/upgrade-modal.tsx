@@ -2,7 +2,7 @@
 
 import React from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
-import { Sparkles, Crown, Check, ArrowRight, X, ShieldCheck, Zap } from 'lucide-react'
+import { Sparkles, Check, ArrowRight, X, ShieldCheck, Zap } from 'lucide-react'
 import Link from 'next/link'
 
 interface UpgradeModalProps {
@@ -53,7 +53,7 @@ export function UpgradeModal({
         >
           {/* Top Gradient Banner */}
           <div className="absolute -top-24 -left-24 h-48 w-48 rounded-full bg-primary/20 blur-3xl pointer-events-none" />
-          <div className="absolute -bottom-24 -right-24 h-48 w-48 rounded-full bg-amber-500/15 blur-3xl pointer-events-none" />
+          <div className="absolute -bottom-24 -right-24 h-48 w-48 rounded-full bg-indigo-500/15 blur-3xl pointer-events-none" />
 
           {/* Close button */}
           <button
@@ -64,10 +64,10 @@ export function UpgradeModal({
             <X size={18} />
           </button>
 
-          {/* Crown & Badge */}
+          {/* Icon & Badge */}
           <div className="flex items-center gap-2 mb-4">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-tr from-amber-500 to-orange-400 text-white shadow-md">
-              <Crown size={20} />
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl brand-gradient text-white shadow-md">
+              <Sparkles size={20} />
             </div>
             <div>
               <span className="inline-block rounded-full bg-primary/10 px-2.5 py-0.5 text-[10px] font-bold text-primary uppercase tracking-wider">
@@ -87,7 +87,7 @@ export function UpgradeModal({
           {/* Benefits list */}
           <div className="space-y-2 mb-6 rounded-xl bg-muted/40 border border-border p-3.5">
             <p className="text-[11px] font-bold text-foreground uppercase tracking-wider mb-2 flex items-center gap-1.5">
-              <Zap size={13} className="text-amber-500" /> Plan Benefits Included:
+              <Zap size={13} className="text-primary" /> Plan Benefits Included:
             </p>
             {benefits.map((b, i) => (
               <div key={i} className="flex items-center gap-2 text-xs text-foreground/90 font-medium">

@@ -27,6 +27,7 @@ import {
   Tag,
   AlertCircle,
   HelpCircle,
+  MessageSquare,
 } from 'lucide-react'
 import { toast } from 'sonner'
 import {
@@ -530,6 +531,16 @@ export function SavedJdsClient({ initialJds, isVerified = true }: SavedJdsClient
                   </button>
 
                   <div className="flex items-center gap-1.5">
+                    <Link
+                      href={`/chat?jdId=${jd.id}`}
+                      onClick={(e) => e.stopPropagation()}
+                      className="inline-flex items-center gap-1 rounded-lg border border-border bg-background px-2.5 py-1.5 text-xs font-medium text-foreground hover:bg-accent transition-all"
+                      title="Analyze this JD in AI Chat"
+                    >
+                      <MessageSquare size={13} />
+                      <span>Chat</span>
+                    </Link>
+
                     {!hasAnalysis && (
                       <button
                         onClick={(e) => handleAnalyze(e, jd.id)}
@@ -569,7 +580,7 @@ export function SavedJdsClient({ initialJds, isVerified = true }: SavedJdsClient
       {/* ================= ADD NEW JD MODAL ================= */}
       <AnimatePresence>
         {isAddOpen && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-background/80 backdrop-blur-sm">
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
             <motion.div
               initial={{ opacity: 0, scale: 0.95 }}
               animate={{ opacity: 1, scale: 1 }}
@@ -704,7 +715,7 @@ export function SavedJdsClient({ initialJds, isVerified = true }: SavedJdsClient
       {/* ================= VIEW / ANALYSIS MODAL ================= */}
       <AnimatePresence>
         {selectedJd && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-background/80 backdrop-blur-sm">
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
             <motion.div
               initial={{ opacity: 0, scale: 0.95 }}
               animate={{ opacity: 1, scale: 1 }}

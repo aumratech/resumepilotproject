@@ -1,7 +1,8 @@
 'use client'
 
 import Link from 'next/link'
-import { Sparkles, Menu, X } from 'lucide-react'
+import { Menu, X } from 'lucide-react'
+import { BrandLogo } from '@/components/brand-logo'
 import { ThemeToggle } from '@/components/ui/theme-toggle'
 import { useState, useEffect } from 'react'
 import { cn } from '@/lib/utils'
@@ -36,11 +37,8 @@ export function MarketingNav() {
       <nav className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-16">
           {/* Logo */}
-          <Link href="/" className="flex items-center gap-2.5 group">
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg brand-gradient shadow-brand-sm transition-transform group-hover:scale-105">
-              <Sparkles size={16} className="text-white" />
-            </div>
-            <span className="font-display font-bold text-lg tracking-tight">ResumeAI</span>
+          <Link href="/" className="flex items-center group" aria-label="Padi CV by Aumra Corp">
+            <BrandLogo className="h-10 w-auto transition-transform group-hover:scale-[1.02]" />
           </Link>
 
           {/* Desktop links */}

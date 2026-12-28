@@ -31,10 +31,10 @@ export function EmailVerificationBanner({
   }
 
   return (
-    <div className="relative overflow-hidden rounded-2xl border border-amber-500/30 bg-amber-500/10 p-4 text-amber-900 dark:text-amber-200 mb-6 backdrop-blur-md">
+    <div className="relative overflow-hidden rounded-2xl border border-primary/25 bg-primary/5 p-4 text-foreground mb-6 backdrop-blur-md">
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <div className="flex items-start gap-3">
-          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-amber-500/20 text-amber-600 dark:text-amber-400">
+          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-primary/15 text-primary">
             <AlertTriangle className="h-5 w-5" />
           </div>
           <div>
@@ -48,7 +48,7 @@ export function EmailVerificationBanner({
         <button
           onClick={handleResend}
           disabled={isSending || sent}
-          className="shrink-0 flex items-center gap-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white dark:bg-amber-600 dark:hover:bg-amber-500 px-4 py-2 text-xs font-semibold shadow-sm transition-all disabled:opacity-60"
+          className="shrink-0 flex items-center gap-2 rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground px-4 py-2 text-xs font-semibold shadow-sm transition-all disabled:opacity-60"
         >
           {isSending ? (
             <>

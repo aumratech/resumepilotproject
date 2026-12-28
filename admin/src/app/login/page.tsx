@@ -64,7 +64,7 @@ export default function AdminLoginPage() {
               <Sparkles size={22} className="text-white" />
             </div>
             <h1 className="heading-display text-2xl text-foreground">
-              ResumeAI <span className="gradient-text">Admin</span>
+              PadiCV <span className="gradient-text">Admin</span>
             </h1>
             <p className="text-xs text-muted-foreground mt-1">
               Master administration & operations console
@@ -154,7 +154,7 @@ export default function AdminLoginPage() {
 
         {/* Footer info */}
         <div className="text-center mt-6 text-xs text-muted-foreground">
-          ResumeAI Admin Portal • Port 3001 Standalone Deployment
+          PadiCV Admin Portal • Port 3001 Standalone Deployment
         </div>
       </div>
     </div>

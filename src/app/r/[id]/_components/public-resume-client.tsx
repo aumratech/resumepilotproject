@@ -84,7 +84,7 @@ export function PublicResumeClient({ resume }: PublicResumeClientProps) {
             <h2 className="font-bold text-sm text-foreground">
               {resume.title || 'Shared Resume'}
             </h2>
-            <p className="text-xs text-muted-foreground">Publicly shared via ResumeAI</p>
+            <p className="text-xs text-muted-foreground">Publicly shared via PadiCV</p>
           </div>
         </div>
 
@@ -337,7 +337,7 @@ export function PublicResumeClient({ resume }: PublicResumeClientProps) {
       <footer className="max-w-4xl mx-auto mt-8 text-center text-xs text-muted-foreground print:hidden">
         Powered by{' '}
         <Link href="/" className="font-semibold text-primary hover:underline">
-          ResumeAI
+          PadiCV
         </Link>{' '}
         · Build ATS-Optimized Resumes in Seconds
       </footer>

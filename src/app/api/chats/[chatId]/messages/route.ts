@@ -37,7 +37,14 @@ export async function POST(
   if (!session?.user?.id) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
 
   const { chatId } = await params
-  const { role, content } = await req.json()
+  const body = await req.json().catch(() => null)
+  const rawRole = typeof body?.role === 'string' ? body.role.toUpperCase() : 'USER'
+  const role = rawRole === 'ASSISTANT' || rawRole === 'SYSTEM' ? rawRole : 'USER'
+  const content = typeof body?.content === 'string' ? body.content.trim() : ''
+
+  if (!content) {
+    return NextResponse.json({ error: 'Message content is required' }, { status: 400 })
+  }
 
   const { data: chat } = await supabaseAdmin
     .from('chats')
@@ -48,16 +55,16 @@ export async function POST(
 
   if (!chat) return NextResponse.json({ error: 'Chat not found' }, { status: 404 })
 
+  const now = new Date().toISOString()
   const { data: message, error } = await supabaseAdmin
     .from('messages')
-    .insert({ id: crypto.randomUUID(), chatId, role, content })
+    .insert({ id: crypto.randomUUID(), chatId, role, content, createdAt: now })
     .select()
     .single()
 
   if (error) return NextResponse.json({ error: error.message }, { status: 500 })
 
   // Update chat timestamp and set title from first user message if still default
-  const now = new Date().toISOString()
   if (role === 'USER' && (!chat.title || chat.title === 'New Chat')) {
     await supabaseAdmin
       .from('chats')

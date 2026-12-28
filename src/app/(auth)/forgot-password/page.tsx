@@ -54,7 +54,7 @@ export default function ForgotPasswordPage() {
         transition={{ duration: 0.4 }}
         className="w-full max-w-md"
       >
-        <div className="relative rounded-2xl border border-border/50 bg-card/50 p-8 shadow-2xl backdrop-blur-xl">
+        <div className="relative rounded-2xl border border-border bg-card p-8 shadow-2xl">
           {submittedEmail ? (
             <div className="text-center space-y-4">
               <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-emerald-500/10 text-emerald-500">

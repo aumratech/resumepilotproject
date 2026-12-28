@@ -9,6 +9,7 @@ import {
   BarChart3,
   FileText,
 } from 'lucide-react'
+import { InstallAppButton } from './install-app-button'
 
 export function Hero({ config }: { config?: any }) {
   const badgeText = config?.badge || 'AI-Powered Resume Intelligence'
@@ -82,6 +83,7 @@ export function Hero({ config }: { config?: any }) {
           >
             {secondaryCtaText}
           </Link>
+          <InstallAppButton />
         </motion.div>
 
         {/* Social proof */}
@@ -117,7 +119,7 @@ export function Hero({ config }: { config?: any }) {
               <div className="h-3 w-3 rounded-full bg-yellow-400" />
               <div className="h-3 w-3 rounded-full bg-green-400" />
               <div className="flex-1 mx-4 h-6 rounded-md bg-background border border-border flex items-center px-3">
-                <span className="text-[11px] text-muted-foreground">app.resumeai.io/chat</span>
+                <span className="text-[11px] text-muted-foreground">PadiCV · AI Chat</span>
               </div>
             </div>
 

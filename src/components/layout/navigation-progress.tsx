@@ -21,7 +21,7 @@ export function NavigationProgress() {
 
   return (
     <div className="fixed top-0 left-0 right-0 z-50 h-1 bg-transparent pointer-events-none">
-      <div className="h-full bg-gradient-to-r from-primary via-indigo-500 to-amber-500 animate-pulse w-full shadow-lg shadow-primary/50 transition-all duration-300" />
+      <div className="h-full bg-gradient-to-r from-primary via-indigo-500 to-violet-500 animate-pulse w-full shadow-lg shadow-primary/30 transition-all duration-300" />
     </div>
   )
 }

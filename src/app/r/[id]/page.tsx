@@ -12,12 +12,12 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
     .maybeSingle()
 
   if (!resume || !resume.isPublic) {
-    return { title: 'Private Resume | ResumeAI' }
+    return { title: 'Private Resume | PadiCV' }
   }
 
   return {
-    title: `${resume.title || 'Resume'} | ResumeAI Public Share`,
-    description: `Public shared resume on ResumeAI`,
+    title: `${resume.title || 'Resume'} | PadiCV Public Share`,
+    description: `Public shared resume on PadiCV`,
   }
 }
 
@@ -58,7 +58,7 @@ export default async function PublicResumePage({ params }: { params: Promise<{ i
           href="/"
           className="rounded-xl bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground shadow-brand hover:opacity-90 transition-all"
         >
-          Go to ResumeAI Home
+          Go to PadiCV Home
         </Link>
       </div>
     )
@@ -79,7 +79,7 @@ export default async function PublicResumePage({ params }: { params: Promise<{ i
           className="rounded-xl bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground shadow-brand hover:opacity-90 transition-all flex items-center gap-2"
         >
           <Sparkles size={16} />
-          <span>Build Your Own Resume on ResumeAI</span>
+          <span>Build Your Own Resume on PadiCV</span>
         </Link>
       </div>
     )

@@ -78,8 +78,8 @@ export function SkillsSection({ data }: SkillsSectionProps) {
   return (
     <div className="space-y-6">
       <div className="flex items-center gap-3 mb-6">
-        <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-yellow-500/10">
-          <Zap size={20} className="text-yellow-500" />
+        <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary/10">
+          <Zap size={20} className="text-primary" />
         </div>
         <div>
           <h2 className="font-semibold text-foreground text-lg">Skills</h2>

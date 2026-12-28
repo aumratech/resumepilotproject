@@ -114,7 +114,7 @@ export function SettingsClient({ user }: SettingsClientProps) {
       const url = URL.createObjectURL(blob)
       const a = document.createElement('a')
       a.href = url
-      a.download = `resumeai-export-${new Date().toISOString().slice(0, 10)}.json`
+      a.download = `PadiCV-export-${new Date().toISOString().slice(0, 10)}.json`
       a.click()
       URL.revokeObjectURL(url)
       toast.success('Account data exported successfully!')
@@ -315,7 +315,7 @@ export function SettingsClient({ user }: SettingsClientProps) {
             <div className="space-y-6">
               <div>
                 <h2 className="text-base font-bold text-foreground">Theme & Display</h2>
-                <p className="text-xs text-muted-foreground">Customize how ResumeAI looks on your screen</p>
+                <p className="text-xs text-muted-foreground">Customize how PadiCV looks on your screen</p>
               </div>
 
               <div className="grid grid-cols-3 gap-4">

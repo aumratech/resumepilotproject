@@ -97,7 +97,7 @@ export function Features() {
             transition={{ duration: 0.5 }}
             className="text-sm font-semibold text-primary uppercase tracking-wider mb-3"
           >
-            Why ResumeAI
+            Why PadiCV
           </motion.p>
           <motion.h2
             initial={{ opacity: 0, y: 20 }}
@@ -118,7 +118,7 @@ export function Features() {
             className="text-muted-foreground max-w-xl mx-auto"
           >
             From building your professional profile to generating perfectly tailored
-            resumes — ResumeAI handles it all intelligently.
+            resumes — PadiCV handles it all intelligently.
           </motion.p>
         </div>
 

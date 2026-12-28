@@ -7,7 +7,7 @@ import { cn } from '@/lib/utils'
 
 const faqs = [
   {
-    q: 'Do I need to create an account to use ResumeAI?',
+    q: 'Do I need to create an account to use PadiCV?',
     a: 'Yes, a free account is required to access the AI features and save your profile. Sign up takes less than 30 seconds with Google or GitHub.',
   },
   {
@@ -58,7 +58,7 @@ export function FAQ() {
             transition={{ delay: 0.1 }}
             className="text-muted-foreground"
           >
-            Everything you need to know about ResumeAI.
+            Everything you need to know about PadiCV.
           </motion.p>
         </div>
 

@@ -1,7 +1,100 @@
 @import "tailwindcss";
 @config "../../tailwind.config.ts";
+@custom-variant dark (&:where(.dark, .dark *));
 
 @layer base {
+  :root {
+    --font-sans: var(--font-inter), 'Inter', system-ui, sans-serif;
+    --font-display: var(--font-outfit), 'Outfit', 'Inter', system-ui, sans-serif;
+
+    /* Preserve the original neutral light canvas with opaque popup/card surfaces */
+    --background: 0 0% 100%;
+    --foreground: 0 0% 9%;
+
+    --card: 0 0% 100%;
+    --card-foreground: 0 0% 9%;
+
+    --popover: 0 0% 100%;
+    --popover-foreground: 0 0% 9%;
+
+    --primary: 0 0% 9%;
+    --primary-foreground: 0 0% 98%;
+
+    --secondary: 0 0% 96%;
+    --secondary-foreground: 0 0% 9%;
+
+    --muted: 0 0% 96%;
+    --muted-foreground: 0 0% 42%;
+
+    --accent: 0 0% 95%;
+    --accent-foreground: 0 0% 9%;
+
+    --destructive: 0 72% 51%;
+    --destructive-foreground: 0 0% 98%;
+
+    --border: 0 0% 90%;
+    --input: 0 0% 88%;
+    --ring: 0 0% 45%;
+    --radius: 0.75rem;
+
+    --sidebar: 0 0% 98%;
+    --sidebar-foreground: 0 0% 25%;
+    --sidebar-border: 0 0% 90%;
+    --sidebar-accent: 0 0% 94%;
+    --sidebar-accent-foreground: 0 0% 9%;
+
+    --surface-1: 0 0% 98%;
+    --surface-2: 0 0% 96%;
+    --surface-3: 0 0% 92%;
+
+    --gradient-brand: linear-gradient(135deg, hsl(238 84% 67%), hsl(262 83% 58%));
+  }
+
+  .dark {
+    color-scheme: dark;
+
+    /* Pure black dark mode with neutral opaque surfaces */
+    --background: 0 0% 0%;
+    --foreground: 0 0% 98%;
+
+    --card: 0 0% 4%;
+    --card-foreground: 0 0% 98%;
+
+    --popover: 0 0% 6%;
+    --popover-foreground: 0 0% 98%;
+
+    --primary: 0 0% 98%;
+    --primary-foreground: 0 0% 6%;
+
+    --secondary: 0 0% 10%;
+    --secondary-foreground: 0 0% 96%;
+
+    --muted: 0 0% 10%;
+    --muted-foreground: 0 0% 64%;
+
+    --accent: 0 0% 12%;
+    --accent-foreground: 0 0% 98%;
+
+    --destructive: 0 68% 56%;
+    --destructive-foreground: 0 0% 98%;
+
+    --border: 0 0% 16%;
+    --input: 0 0% 18%;
+    --ring: 0 0% 60%;
+
+    --sidebar: 0 0% 2%;
+    --sidebar-foreground: 0 0% 82%;
+    --sidebar-border: 0 0% 14%;
+    --sidebar-accent: 0 0% 10%;
+    --sidebar-accent-foreground: 0 0% 98%;
+
+    --surface-1: 0 0% 3%;
+    --surface-2: 0 0% 7%;
+    --surface-3: 0 0% 12%;
+
+    --gradient-brand: linear-gradient(135deg, hsl(238 84% 67%), hsl(262 83% 58%));
+  }
+
   * {
     border-color: hsl(var(--border));
   }
@@ -46,11 +139,11 @@
 @layer utilities {
   /* Glass effect */
   .glass {
-    @apply bg-background/80 backdrop-blur-xl border border-border/50;
+    @apply bg-background/85 backdrop-blur-xl border border-border/60;
   }
 
   .glass-card {
-    @apply bg-card/80 backdrop-blur-xl border border-border/50 shadow-xl shadow-black/5;
+    @apply bg-card/95 backdrop-blur-xl border border-border shadow-xl shadow-black/10;
   }
 
   /* Gradient text */
@@ -61,12 +154,11 @@
 
   /* Premium card */
   .premium-card {
-    @apply bg-card border border-border/50 rounded-2xl shadow-sm transition-all duration-300;
+    @apply bg-card border border-border rounded-2xl shadow-sm transition-all duration-200;
   }
 
   .premium-card:hover {
     @apply shadow-md border-border shadow-black/[0.06];
-    transform: translateY(-1px);
   }
 
   /* Shimmer animation */
@@ -114,6 +206,7 @@
 
   /* Typography utilities */
   .heading-display {
-    @apply font-display font-bold tracking-tight;
+    font-family: var(--font-display);
+    @apply font-bold tracking-tight;
   }
 }

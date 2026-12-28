@@ -11,17 +11,15 @@ import {
   Settings,
   ChevronLeft,
   ChevronRight,
-  Sparkles,
   BookmarkCheck,
   Layers,
   LogOut,
-  Crown,
-  ArrowRight,
+  CreditCard,
 } from 'lucide-react'
+import { BrandLogo } from '@/components/brand-logo'
 import { cn } from '@/lib/utils'
 import { useState } from 'react'
 import { signOut } from 'next-auth/react'
-import { usePlan } from '@/components/providers/plan-provider'
 
 const navItems = [
   {
@@ -38,7 +36,6 @@ const navItems = [
     label: 'AI Chat',
     href: '/chat',
     icon: MessageSquare,
-    badge: 'AI',
   },
   {
     label: 'Resumes',
@@ -56,214 +53,123 @@ const navItems = [
     icon: BookmarkCheck,
   },
   {
-    label: 'Premium Plans',
+    label: 'Billing & Plans',
     href: '/pricing',
-    icon: Crown,
-    badge: 'PRO',
+    icon: CreditCard,
   },
 ]
 
 export function AppSidebar() {
   const pathname = usePathname()
   const [collapsed, setCollapsed] = useState(false)
-  const { plan, isPremium } = usePlan()
 
   return (
     <div className="relative flex h-full shrink-0">
       <motion.aside
         initial={false}
-        animate={{ width: collapsed ? 64 : 240 }}
-        transition={{ duration: 0.25, ease: [0.4, 0, 0.2, 1] }}
+        animate={{ width: collapsed ? 64 : 236 }}
+        transition={{ duration: 0.2, ease: [0.4, 0, 0.2, 1] }}
         className="relative flex flex-col h-full bg-sidebar border-r border-sidebar-border shrink-0 overflow-hidden"
       >
-      {/* Logo Area with Premium Branding */}
-      <Link
-        href="/dashboard"
-        className="flex items-center gap-3 px-4 h-16 shrink-0 border-b border-sidebar-border group"
-      >
-        <div
-          className={cn(
-            'flex h-8 w-8 shrink-0 items-center justify-center rounded-lg shadow-brand-sm transition-transform group-hover:scale-105',
-            isPremium
-              ? 'bg-gradient-to-tr from-amber-500 via-yellow-400 to-amber-600 text-white shadow-amber-500/30'
-              : 'brand-gradient'
-          )}
-        >
-          {isPremium ? (
-            <Crown size={17} className="text-white drop-shadow-sm animate-pulse" />
-          ) : (
-            <Sparkles size={16} className="text-white" />
-          )}
-        </div>
-        <AnimatePresence>
-          {!collapsed && (
-            <motion.div
-              initial={{ opacity: 0, x: -8 }}
-              animate={{ opacity: 1, x: 0 }}
-              exit={{ opacity: 0, x: -8 }}
-              transition={{ duration: 0.15 }}
-              className="flex items-center gap-1.5 overflow-hidden"
-            >
-              <span className="font-display font-bold text-base tracking-tight text-foreground whitespace-nowrap">
-                ResumeAI
-              </span>
-              {isPremium && (
-                <span className="inline-flex items-center gap-1 rounded-full bg-gradient-to-r from-amber-500 to-yellow-500 px-2 py-0.5 text-[9px] font-black uppercase tracking-wider text-slate-950 shadow-sm">
-                  <Crown size={10} className="fill-slate-950" />
-                  PRO
-                </span>
-              )}
-            </motion.div>
-          )}
-        </AnimatePresence>
-      </Link>
-
-      {/* Navigation */}
-      <nav className="flex-1 overflow-y-auto py-4 px-2 space-y-1">
-        {navItems.map((item) => {
-          const isActive =
-            pathname === item.href || pathname.startsWith(item.href + '/')
-          return (
-            <Link
-              key={item.href}
-              href={item.href}
-              className={cn(
-                'relative group flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-all duration-150',
-                'hover:bg-sidebar-accent hover:text-sidebar-accent-foreground',
-                isActive
-                  ? 'bg-sidebar-accent text-sidebar-accent-foreground shadow-sm'
-                  : 'text-sidebar-foreground'
-              )}
-              title={collapsed ? item.label : undefined}
-            >
-              <item.icon
-                size={18}
-                className={cn(
-                  'shrink-0 transition-colors',
-                  isActive
-                    ? 'text-primary'
-                    : item.href === '/pricing'
-                    ? 'text-amber-500 group-hover:text-amber-600'
-                    : 'text-sidebar-foreground group-hover:text-sidebar-accent-foreground'
-                )}
-              />
-              <AnimatePresence>
-                {!collapsed && (
-                  <motion.span
-                    initial={{ opacity: 0, x: -4 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    exit={{ opacity: 0, x: -4 }}
-                    transition={{ duration: 0.12 }}
-                    className="flex-1 whitespace-nowrap truncate"
-                  >
-                    {item.label}
-                  </motion.span>
-                )}
-              </AnimatePresence>
-              {!collapsed && item.badge && (
-                <span
-                  className={cn(
-                    'ml-auto rounded-full px-2 py-0.5 text-[10px] font-semibold',
-                    item.badge === 'PRO'
-                      ? 'bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/30'
-                      : 'bg-primary/10 text-primary'
-                  )}
-                >
-                  {item.badge}
-                </span>
-              )}
-              {isActive && (
-                <motion.div
-                  layoutId="sidebar-indicator"
-                  className="absolute left-0 w-0.5 h-6 bg-primary rounded-r-full"
-                />
-              )}
-            </Link>
-          )
-        })}
-      </nav>
-
-      {/* Plan Status Card (Expanded View) */}
-      {!collapsed && (
-        <div className="px-2 mb-2">
-          {!isPremium ? (
-            <div className="p-3 rounded-xl bg-gradient-to-br from-primary/10 via-primary/5 to-accent/10 border border-primary/20 shadow-sm">
-              <div className="flex items-center gap-2 mb-1">
-                <div className="flex h-5 w-5 items-center justify-center rounded-md bg-primary text-primary-foreground">
-                  <Crown size={12} />
-                </div>
-                <span className="text-xs font-bold text-foreground">Upgrade to Pro</span>
-              </div>
-              <p className="text-[11px] text-muted-foreground mb-2.5 leading-snug">
-                Unlock all 7 templates, unlimited resumes & deep ATS scoring.
-              </p>
-              <Link
-                href="/pricing"
-                className="w-full flex items-center justify-center gap-1.5 rounded-lg bg-primary py-1.5 px-2 text-[11px] font-bold text-primary-foreground shadow-sm hover:opacity-95 transition-opacity"
-              >
-                <span>View Plans</span>
-                <ArrowRight size={12} />
-              </Link>
-            </div>
-          ) : (
-            <div className="p-3 rounded-xl bg-gradient-to-br from-amber-500/10 via-yellow-500/5 to-amber-500/10 border border-amber-500/30 shadow-sm">
-              <div className="flex items-center justify-between mb-1">
-                <div className="flex items-center gap-1.5 overflow-hidden">
-                  <Crown size={14} className="text-amber-500 fill-amber-500 shrink-0" />
-                  <span className="text-xs font-bold text-foreground truncate">
-                    {plan?.planName || 'Executive AI'}
-                  </span>
-                </div>
-                <span className="text-[9px] font-black uppercase tracking-wider text-amber-600 dark:text-amber-400 bg-amber-500/15 px-1.5 py-0.5 rounded border border-amber-500/20">
-                  Active
-                </span>
-              </div>
-              <p className="text-[10px] text-muted-foreground mb-2">
-                All premium privileges unlocked
-              </p>
-              <Link
-                href="/pricing"
-                className="text-[11px] font-semibold text-amber-600 dark:text-amber-400 hover:underline flex items-center gap-1"
-              >
-                <span>Manage Subscription</span>
-                <ArrowRight size={11} />
-              </Link>
-            </div>
-          )}
-        </div>
-      )}
-
-      {/* Bottom section */}
-      <div className="shrink-0 border-t border-sidebar-border px-2 py-3 space-y-1">
+        {/* Logo Area */}
         <Link
-          href="/settings"
+          href="/dashboard"
           className={cn(
-            'relative group flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-all',
-            'text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground',
-            pathname.startsWith('/settings') && 'bg-sidebar-accent text-sidebar-accent-foreground'
+            'flex items-center h-16 shrink-0 border-b border-sidebar-border group',
+            collapsed ? 'justify-center px-2' : 'px-3'
           )}
-          title={collapsed ? 'Settings' : undefined}
+          aria-label="Padi CV by Aumra Corp"
         >
-          <Settings size={18} className="shrink-0" />
-          {!collapsed && <span>Settings</span>}
+          <BrandLogo
+            iconOnly={collapsed}
+            className={cn(
+              'transition-transform group-hover:scale-[1.02]',
+              collapsed ? 'h-9 w-9' : 'h-10 w-auto'
+            )}
+          />
         </Link>
 
-        <button
-          onClick={() => signOut({ callbackUrl: '/login' })}
-          className={cn(
-            'w-full group flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-all cursor-pointer',
-            'text-muted-foreground hover:text-destructive hover:bg-destructive/10'
-          )}
-          title={collapsed ? 'Sign out' : undefined}
-        >
-          <LogOut size={18} className="shrink-0" />
-          {!collapsed && <span>Sign out</span>}
-        </button>
-      </div>
-    </motion.aside>
+        {/* Navigation */}
+        <nav className="flex-1 overflow-y-auto py-4 px-2.5 space-y-1">
+          {navItems.map((item) => {
+            const isActive =
+              pathname === item.href || pathname.startsWith(item.href + '/')
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                className={cn(
+                  'relative group flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-all duration-150',
+                  'hover:bg-sidebar-accent hover:text-sidebar-accent-foreground',
+                  isActive
+                    ? 'bg-sidebar-accent text-sidebar-accent-foreground'
+                    : 'text-sidebar-foreground'
+                )}
+                title={collapsed ? item.label : undefined}
+              >
+                <item.icon
+                  size={17}
+                  className={cn(
+                    'shrink-0 transition-colors',
+                    isActive
+                      ? 'text-primary'
+                      : 'text-muted-foreground group-hover:text-sidebar-accent-foreground'
+                  )}
+                />
+                <AnimatePresence>
+                  {!collapsed && (
+                    <motion.span
+                      initial={{ opacity: 0, x: -4 }}
+                      animate={{ opacity: 1, x: 0 }}
+                      exit={{ opacity: 0, x: -4 }}
+                      transition={{ duration: 0.12 }}
+                      className="flex-1 whitespace-nowrap truncate"
+                    >
+                      {item.label}
+                    </motion.span>
+                  )}
+                </AnimatePresence>
+                {isActive && (
+                  <motion.div
+                    layoutId="sidebar-indicator"
+                    className="absolute left-0 w-0.5 h-5 bg-primary rounded-r-full"
+                  />
+                )}
+              </Link>
+            )
+          })}
+        </nav>
 
-      {/* Collapse button outside overflow-hidden aside so it is never clipped */}
+        {/* Bottom section */}
+        <div className="shrink-0 border-t border-sidebar-border px-2.5 py-3 space-y-1">
+          <Link
+            href="/settings"
+            className={cn(
+              'relative group flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-all',
+              'text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground',
+              pathname.startsWith('/settings') && 'bg-sidebar-accent text-sidebar-accent-foreground'
+            )}
+            title={collapsed ? 'Settings' : undefined}
+          >
+            <Settings size={17} className="shrink-0 text-muted-foreground group-hover:text-foreground" />
+            {!collapsed && <span>Settings</span>}
+          </Link>
+
+          <button
+            type="button"
+            onClick={() => signOut({ callbackUrl: '/login' })}
+            className="w-full group flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-all cursor-pointer text-muted-foreground hover:text-destructive hover:bg-destructive/10"
+            title={collapsed ? 'Sign out' : undefined}
+          >
+            <LogOut size={17} className="shrink-0" />
+            {!collapsed && <span>Sign out</span>}
+          </button>
+        </div>
+      </motion.aside>
+
+      {/* Collapse button outside overflow-hidden aside */}
       <button
+        type="button"
         onClick={() => setCollapsed(!collapsed)}
         className={cn(
           'absolute -right-3 top-20 z-20 flex h-6 w-6 items-center justify-center cursor-pointer',

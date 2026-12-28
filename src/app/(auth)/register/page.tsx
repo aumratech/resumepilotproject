@@ -76,7 +76,7 @@ export default function RegisterPage() {
       <div className="mb-8">
         <h1 className="heading-display text-3xl text-foreground mb-2">Create your account</h1>
         <p className="text-muted-foreground text-sm">
-          Join ResumeAI and build smarter resumes with AI
+          Join PadiCV and build smarter resumes with AI
         </p>
       </div>
 

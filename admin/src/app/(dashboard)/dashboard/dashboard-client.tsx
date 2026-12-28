@@ -36,7 +36,7 @@ export function DashboardClient({ metrics }: { metrics: any }) {
           <div>
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 backdrop-blur-md border border-white/20 text-white text-xs font-semibold mb-3">
               <Sparkles className="w-3.5 h-3.5 text-white" />
-              ResumeAI Production Control Center
+              PadiCV Production Control Center
             </div>
             <h1 className="heading-display text-2xl md:text-3xl text-white font-bold tracking-tight">
               Welcome to the Administration Console
