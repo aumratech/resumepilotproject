@@ -2,19 +2,20 @@
 
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { motion, AnimatePresence } from 'framer-motion'
+import { motion } from 'framer-motion'
 import {
   LayoutDashboard,
-  User,
   MessageSquare,
   FileText,
+  Compass,
+  ClipboardCheck,
+  Mic,
+  BarChart3,
+  User,
   Settings,
   ChevronLeft,
   ChevronRight,
-  BookmarkCheck,
-  Layers,
   LogOut,
-  CreditCard,
 } from 'lucide-react'
 import { BrandLogo } from '@/components/brand-logo'
 import { cn } from '@/lib/utils'
@@ -22,41 +23,15 @@ import { useState } from 'react'
 import { signOut } from 'next-auth/react'
 
 const navItems = [
-  {
-    label: 'Dashboard',
-    href: '/dashboard',
-    icon: LayoutDashboard,
-  },
-  {
-    label: 'Profile',
-    href: '/profile',
-    icon: User,
-  },
-  {
-    label: 'AI Chat',
-    href: '/chat',
-    icon: MessageSquare,
-  },
-  {
-    label: 'Resumes',
-    href: '/resumes',
-    icon: FileText,
-  },
-  {
-    label: 'Templates',
-    href: '/templates',
-    icon: Layers,
-  },
-  {
-    label: 'Saved JDs',
-    href: '/saved-jds',
-    icon: BookmarkCheck,
-  },
-  {
-    label: 'Billing & Plans',
-    href: '/pricing',
-    icon: CreditCard,
-  },
+  { label: 'Dashboard', href: '/dashboard', icon: LayoutDashboard },
+  { label: 'AI Resume Builder', href: '/chat', icon: MessageSquare },
+  { label: 'My Resumes', href: '/resumes', icon: FileText },
+  { label: 'Career Copilot', href: '/copilot', icon: Compass },
+  { label: 'Assessments', href: '/assessments', icon: ClipboardCheck },
+  { label: 'Mock Interviews', href: '/interviews', icon: Mic },
+  { label: 'Reports & Analytics', href: '/copilot/interview-reports', icon: BarChart3 },
+  { label: 'Profile', href: '/profile', icon: User },
+  { label: 'Settings', href: '/settings', icon: Settings },
 ]
 
 export function AppSidebar() {
@@ -89,11 +64,15 @@ export function AppSidebar() {
           />
         </Link>
 
-        {/* Navigation */}
+        {/* Clean 9-Item Consolidated Navigation */}
         <nav className="flex-1 overflow-y-auto py-4 px-2.5 space-y-1">
           {navItems.map((item) => {
             const isActive =
-              pathname === item.href || pathname.startsWith(item.href + '/')
+              item.href === '/copilot'
+                ? pathname === '/copilot' ||
+                  (pathname.startsWith('/copilot/') &&
+                    !pathname.startsWith('/copilot/interview-reports'))
+                : pathname === item.href || pathname.startsWith(item.href + '/')
             return (
               <Link
                 key={item.href}
@@ -102,7 +81,7 @@ export function AppSidebar() {
                   'relative group flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-all duration-150',
                   'hover:bg-sidebar-accent hover:text-sidebar-accent-foreground',
                   isActive
-                    ? 'bg-sidebar-accent text-sidebar-accent-foreground'
+                    ? 'bg-sidebar-accent text-sidebar-accent-foreground font-semibold'
                     : 'text-sidebar-foreground'
                 )}
                 title={collapsed ? item.label : undefined}
@@ -116,19 +95,9 @@ export function AppSidebar() {
                       : 'text-muted-foreground group-hover:text-sidebar-accent-foreground'
                   )}
                 />
-                <AnimatePresence>
-                  {!collapsed && (
-                    <motion.span
-                      initial={{ opacity: 0, x: -4 }}
-                      animate={{ opacity: 1, x: 0 }}
-                      exit={{ opacity: 0, x: -4 }}
-                      transition={{ duration: 0.12 }}
-                      className="flex-1 whitespace-nowrap truncate"
-                    >
-                      {item.label}
-                    </motion.span>
-                  )}
-                </AnimatePresence>
+                {!collapsed && (
+                  <span className="flex-1 whitespace-nowrap truncate">{item.label}</span>
+                )}
                 {isActive && (
                   <motion.div
                     layoutId="sidebar-indicator"
@@ -140,21 +109,8 @@ export function AppSidebar() {
           })}
         </nav>
 
-        {/* Bottom section */}
-        <div className="shrink-0 border-t border-sidebar-border px-2.5 py-3 space-y-1">
-          <Link
-            href="/settings"
-            className={cn(
-              'relative group flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-all',
-              'text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground',
-              pathname.startsWith('/settings') && 'bg-sidebar-accent text-sidebar-accent-foreground'
-            )}
-            title={collapsed ? 'Settings' : undefined}
-          >
-            <Settings size={17} className="shrink-0 text-muted-foreground group-hover:text-foreground" />
-            {!collapsed && <span>Settings</span>}
-          </Link>
-
+        {/* Bottom Sign Out */}
+        <div className="shrink-0 border-t border-sidebar-border px-2.5 py-3">
           <button
             type="button"
             onClick={() => signOut({ callbackUrl: '/login' })}
@@ -167,7 +123,7 @@ export function AppSidebar() {
         </div>
       </motion.aside>
 
-      {/* Collapse button outside overflow-hidden aside */}
+      {/* Collapse toggle */}
       <button
         type="button"
         onClick={() => setCollapsed(!collapsed)}

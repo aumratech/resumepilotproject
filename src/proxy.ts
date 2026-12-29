@@ -5,7 +5,7 @@ import { NextResponse } from 'next/server'
 const { auth } = NextAuth(authConfig)
 
 const AUTH_ROUTES = ['/login', '/register', '/forgot-password', '/reset-password', '/verify']
-const PROTECTED_PREFIXES = ['/dashboard', '/profile', '/chat', '/resumes', '/templates', '/settings', '/saved-jds', '/pricing', '/premium']
+const PROTECTED_PREFIXES = ['/dashboard', '/profile', '/chat', '/resumes', '/templates', '/settings', '/saved-jds', '/pricing', '/premium', '/copilot', '/assessments', '/interviews', '/exam']
 
 export default auth((req) => {
   const { nextUrl, auth: session } = req

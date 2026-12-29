@@ -16,6 +16,12 @@ import {
   BookmarkCheck,
   X,
   ArrowRight,
+  Compass,
+  Mic,
+  Target,
+  Map,
+  Languages,
+  GraduationCap,
 } from 'lucide-react'
 import { ThemeToggle } from '@/components/ui/theme-toggle'
 import { BrandLogo } from '@/components/brand-logo'
@@ -39,6 +45,13 @@ const QUICK_COMMANDS = [
   { label: 'Resume Templates', desc: 'Browse & preview ATS templates', href: '/templates', icon: Layers },
   { label: 'Saved Job Descriptions', desc: 'Manage saved JDs & jump into chat', href: '/saved-jds', icon: BookmarkCheck },
   { label: 'Billing & Plans', desc: 'Manage subscription & transactions', href: '/pricing', icon: CreditCard },
+  { label: 'Career Dashboard', desc: 'Readiness analytics & streaks (Sarvam AI)', href: '/copilot', icon: Compass },
+  { label: 'JD Intelligence', desc: 'Multilingual JD breakdown (Sarvam AI)', href: '/copilot/jd-intelligence', icon: FileText },
+  { label: 'Skill Gap Analysis', desc: 'Weighted match report & gaps', href: '/copilot/skill-gap', icon: Target },
+  { label: 'AI Learning Roadmap', desc: 'Daily study plan in your language', href: '/copilot/roadmap', icon: Map },
+  { label: 'AI Mock Interview', desc: 'Voice mock interview with Bulbul & Saaras', href: '/copilot/mock-interview', icon: Mic },
+  { label: 'Communication Coach', desc: 'Native language to professional English', href: '/copilot/coach', icon: Languages },
+  { label: 'AI Skill Assessment', desc: 'MCQ, SQL & scenario tests', href: '/copilot/assessments', icon: GraduationCap },
   { label: 'Settings', desc: 'Account, export data & preferences', href: '/settings', icon: Settings },
 ]
 

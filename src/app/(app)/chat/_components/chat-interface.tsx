@@ -29,6 +29,7 @@ import {
   ArrowRight,
   AlertCircle,
   SquarePen,
+  Mic,
 } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import Link from 'next/link'
@@ -36,6 +37,10 @@ import { useRouter } from 'next/navigation'
 import { toast } from 'sonner'
 import { createTailoredResumeAction } from '@/server/actions/resume.actions'
 import type { ChatMode } from '@/lib/ai/openai'
+import { LanguageSelector } from '@/components/copilot/language-selector'
+import { VoiceRecorder } from '@/components/copilot/voice-recorder'
+import { AudioPlayerControls } from '@/components/copilot/audio-player-controls'
+import { getLanguageLabel } from '@/lib/sarvam/config'
 
 export interface Message {
   id: string
@@ -580,6 +585,8 @@ export function ChatInterface({
   const [editingTitle, setEditingTitle] = useState('')
   const [copiedMsgId, setCopiedMsgId] = useState<string | null>(null)
   const [showScrollBottom, setShowScrollBottom] = useState(false)
+  const [voiceLang, setVoiceLang] = useState('en-IN')
+  const [voiceRecorderOpen, setVoiceRecorderOpen] = useState(false)
 
   const scrollContainerRef = useRef<HTMLDivElement>(null)
   const messagesEndRef = useRef<HTMLDivElement>(null)
@@ -1391,6 +1398,11 @@ export function ChatInterface({
                             <span>Regenerate</span>
                           </button>
                         )}
+                        <AudioPlayerControls
+                          text={message.content.replace(/```create_resume_proposal:[\s\S]*?```/g, '').slice(0, 2200)}
+                          languageCode={voiceLang}
+                          compact
+                        />
                       </div>
                     </div>
                   )}
@@ -1493,6 +1505,113 @@ export function ChatInterface({
                 </button>
               ))}
             </div>
+
+            {/* Contextual JD Quick Actions (Sarvam Career Copilot) */}
+            {(attachedJd || lastActiveJdText) && !isStreaming && (
+              <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5 scrollbar-none">
+                <button
+                  type="button"
+                  onClick={() =>
+                    sendMessage(
+                      'Analyse this job description thoroughly with mandatory skills, preferred skills, responsibilities, and keywords.',
+                      'analyze_jd',
+                      attachedJd
+                    )
+                  }
+                  className="shrink-0 rounded-full border border-border bg-card px-2.5 py-1 text-[11px] font-medium text-foreground hover:bg-accent cursor-pointer"
+                >
+                  Analyse JD
+                </button>
+                <Link
+                  href={attachedJd?.id ? `/copilot/skill-gap?jdId=${attachedJd.id}` : '/copilot/skill-gap'}
+                  className="shrink-0 rounded-full border border-border bg-card px-2.5 py-1 text-[11px] font-medium text-foreground hover:bg-accent"
+                >
+                  Check Skill Match
+                </Link>
+                <Link
+                  href={attachedJd?.id ? `/copilot/skill-gap?jdId=${attachedJd.id}&tab=missing` : '/copilot/skill-gap'}
+                  className="shrink-0 rounded-full border border-border bg-card px-2.5 py-1 text-[11px] font-medium text-foreground hover:bg-accent"
+                >
+                  Find Missing Skills
+                </Link>
+                <Link
+                  href={attachedJd?.id ? `/copilot/roadmap?jdId=${attachedJd.id}` : '/copilot/roadmap'}
+                  className="shrink-0 rounded-full border border-border bg-card px-2.5 py-1 text-[11px] font-medium text-foreground hover:bg-accent"
+                >
+                  Learning Roadmap
+                </Link>
+                <Link
+                  href={attachedJd?.id ? `/copilot/mock-interview?jdId=${attachedJd.id}` : '/copilot/mock-interview'}
+                  className="shrink-0 rounded-full border border-border bg-card px-2.5 py-1 text-[11px] font-medium text-foreground hover:bg-accent"
+                >
+                  Start Mock Interview
+                </Link>
+                <button
+                  type="button"
+                  onClick={() =>
+                    sendMessage(
+                      `Explain this job description simply in ${getLanguageLabel(voiceLang)} (keep technical terms in English).`,
+                      'analyze_jd',
+                      attachedJd
+                    )
+                  }
+                  className="shrink-0 rounded-full border border-border bg-card px-2.5 py-1 text-[11px] font-medium text-foreground hover:bg-accent cursor-pointer"
+                >
+                  Explain in {getLanguageLabel(voiceLang)}
+                </button>
+                <button
+                  type="button"
+                  onClick={() =>
+                    sendMessage(
+                      'Give me practical interview questions tailored to this JD and my profile.',
+                      'interview_prep',
+                      attachedJd
+                    )
+                  }
+                  className="shrink-0 rounded-full border border-border bg-card px-2.5 py-1 text-[11px] font-medium text-foreground hover:bg-accent cursor-pointer"
+                >
+                  Practice Questions
+                </button>
+                <button
+                  type="button"
+                  onClick={() =>
+                    sendMessage(
+                      'Generate a concise, tailored cover letter using only my real profile experience and this JD.',
+                      'cover_letter',
+                      attachedJd
+                    )
+                  }
+                  className="shrink-0 rounded-full border border-border bg-card px-2.5 py-1 text-[11px] font-medium text-foreground hover:bg-accent cursor-pointer"
+                >
+                  Cover Letter
+                </button>
+                <Link
+                  href="/copilot"
+                  className="shrink-0 rounded-full border border-border bg-card px-2.5 py-1 text-[11px] font-medium text-foreground hover:bg-accent"
+                >
+                  Job Readiness
+                </Link>
+              </div>
+            )}
+
+            {/* Inline Sarvam Voice Recorder (review & edit before sending) */}
+            {voiceRecorderOpen && (
+              <VoiceRecorder
+                languageCode={voiceLang}
+                mode="codemix"
+                autoStart
+                allowEditBeforeSend
+                onTranscriptConfirmed={(text, detected) => {
+                  setInput((prev) => (prev ? `${prev} ${text}` : text))
+                  if (detected && detected !== 'unknown') {
+                    setVoiceLang(detected)
+                  }
+                  setVoiceRecorderOpen(false)
+                  textareaRef.current?.focus()
+                }}
+                onCancel={() => setVoiceRecorderOpen(false)}
+              />
+            )}
 
             <div className="relative rounded-3xl border border-border bg-card shadow-lg focus-within:border-primary/45 transition-all">
               {/* Attached JD Chip */}
@@ -1636,7 +1755,33 @@ export function ChatInterface({
                       </div>
                     )}
                   </div>
+
+                  {/* Language Selector (Sarvam AI) */}
+                  <LanguageSelector
+                    value={voiceLang}
+                    onChange={setVoiceLang}
+                    compact
+                    className="hidden sm:inline-flex ml-1"
+                    ariaLabel="Voice & explanation language"
+                  />
                 </div>
+
+                <div className="flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() => setVoiceRecorderOpen((p) => !p)}
+                    disabled={isStreaming}
+                    className={cn(
+                      'flex h-8 w-8 shrink-0 items-center justify-center rounded-full border transition-all cursor-pointer disabled:opacity-50',
+                      voiceRecorderOpen
+                        ? 'border-orange-500 bg-orange-500/15 text-orange-500'
+                        : 'border-border bg-background text-muted-foreground hover:text-foreground hover:bg-accent'
+                    )}
+                    title="Voice input (Sarvam Saaras)"
+                    aria-label="Voice input"
+                  >
+                    <Mic size={15} />
+                  </button>
 
                 {isStreaming ? (
                   <button
@@ -1665,6 +1810,7 @@ export function ChatInterface({
                     <ArrowUp size={16} />
                   </button>
                 )}
+                </div>
               </div>
             </div>
 
