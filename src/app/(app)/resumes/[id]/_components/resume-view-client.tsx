@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import {
@@ -24,6 +24,10 @@ import {
   Copy,
   X,
   Pencil,
+  ZoomIn,
+  ZoomOut,
+  Maximize2,
+  Minimize2,
 } from 'lucide-react'
 import { toast } from 'sonner'
 import { formatDate, formatDateRange } from '@/lib/utils'
@@ -65,6 +69,32 @@ export function ResumeViewClient({ resume, profile }: ResumeViewClientProps) {
   const [upgradeModalOpen, setUpgradeModalOpen] = useState(false)
   const [selectedPaperSize, setSelectedPaperSize] = useState<PaperSize>('a4')
   const [isExportingPdf, setIsExportingPdf] = useState(false)
+  const [previewZoom, setPreviewZoom] = useState(1)
+  const [fullscreenPreview, setFullscreenPreview] = useState(false)
+  const [fitScale, setFitScale] = useState(1)
+  const [docHeight, setDocHeight] = useState(0)
+  const previewContainerRef = useRef<HTMLDivElement>(null)
+  const printableDocRef = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    const container = previewContainerRef.current
+    const docEl = printableDocRef.current
+    if (!container) return
+    const updateScale = () => {
+      const avail = container.clientWidth
+      // A4 visual reference width (~794px). Scale down only on narrow screens so exported PDF A4 dimensions remain untouched.
+      const next = avail > 0 && avail < 794 ? Math.max(0.4, Math.min(1, avail / 794)) : 1
+      setFitScale(next)
+      if (docEl) setDocHeight(docEl.offsetHeight)
+    }
+    updateScale()
+    const ro = new ResizeObserver(updateScale)
+    ro.observe(container)
+    if (docEl) ro.observe(docEl)
+    return () => ro.disconnect()
+  }, [fullscreenPreview])
+
+  const effectiveScale = Math.max(0.35, Math.min(1.6, fitScale * previewZoom))
 
   // Title Rename state
   const [title, setTitle] = useState(resume.title || 'Untitled Resume')
@@ -479,8 +509,95 @@ export function ResumeViewClient({ resume, profile }: ResumeViewClientProps) {
         </div>
       )}
 
-      {/* Printable Resume Sheet Document */}
+      {/* Preview Zoom & Fullscreen Controls (Hidden during print) */}
+      <div className="print:hidden flex flex-wrap items-center justify-between gap-2 rounded-xl border border-border bg-card px-3 py-2 text-xs">
+        <span className="text-muted-foreground font-medium">
+          A4 Preview <span className="font-mono text-foreground">{Math.round(effectiveScale * 100)}%</span>
+          <span className="hidden sm:inline text-[11px] ml-2">
+            · Exported PDF always preserves exact {selectedPaperSize.toUpperCase()} dimensions
+          </span>
+        </span>
+        <div className="flex items-center gap-1">
+          <button
+            type="button"
+            onClick={() => setPreviewZoom((z) => Math.max(0.6, +(z - 0.15).toFixed(2)))}
+            className="flex h-8 w-8 items-center justify-center rounded-lg border border-border bg-background text-foreground hover:bg-accent cursor-pointer"
+            aria-label="Zoom out preview"
+          >
+            <ZoomOut size={14} />
+          </button>
+          <button
+            type="button"
+            onClick={() => setPreviewZoom(1)}
+            className="h-8 rounded-lg border border-border bg-background px-2.5 text-[11px] font-semibold text-foreground hover:bg-accent cursor-pointer"
+          >
+            Fit
+          </button>
+          <button
+            type="button"
+            onClick={() => setPreviewZoom((z) => Math.min(1.6, +(z + 0.15).toFixed(2)))}
+            className="flex h-8 w-8 items-center justify-center rounded-lg border border-border bg-background text-foreground hover:bg-accent cursor-pointer"
+            aria-label="Zoom in preview"
+          >
+            <ZoomIn size={14} />
+          </button>
+          <button
+            type="button"
+            onClick={() => setFullscreenPreview((p) => !p)}
+            className="ml-1 inline-flex h-8 items-center gap-1 rounded-lg border border-border bg-background px-2.5 text-[11px] font-semibold text-foreground hover:bg-accent cursor-pointer"
+            aria-label={fullscreenPreview ? 'Exit fullscreen preview' : 'Fullscreen preview'}
+          >
+            {fullscreenPreview ? <Minimize2 size={13} /> : <Maximize2 size={13} />}
+            <span className="hidden sm:inline">{fullscreenPreview ? 'Exit' : 'Fullscreen'}</span>
+          </button>
+        </div>
+      </div>
+
+      {/* Printable Resume Sheet Document (Scaled visually on narrow screens without altering exported PDF) */}
       <div
+        ref={previewContainerRef}
+        className={
+          fullscreenPreview
+            ? 'fixed inset-0 z-50 overflow-auto bg-background/98 p-4 sm:p-8 print:static print:p-0 print:bg-white'
+            : 'w-full overflow-x-auto pb-4 print:overflow-visible print:pb-0'
+        }
+      >
+        {fullscreenPreview && (
+          <div className="print:hidden sticky top-0 z-10 mb-3 flex items-center justify-end gap-2">
+            <button
+              type="button"
+              onClick={() => setFullscreenPreview(false)}
+              className="inline-flex items-center gap-1.5 rounded-xl border border-border bg-card px-3.5 py-2 text-xs font-semibold text-foreground shadow-lg hover:bg-accent cursor-pointer"
+            >
+              <Minimize2 size={14} />
+              <span>Close Fullscreen</span>
+            </button>
+          </div>
+        )}
+        <div
+          className="mx-auto print:h-auto print:w-full"
+          style={
+            effectiveScale !== 1 && docHeight > 0
+              ? {
+                  width: `${Math.round(794 * effectiveScale)}px`,
+                  height: `${Math.round(docHeight * effectiveScale)}px`,
+                }
+              : undefined
+          }
+        >
+        <div
+          className="origin-top-left print:transform-none print:w-full"
+          style={
+            effectiveScale !== 1
+              ? {
+                  width: '794px',
+                  transform: `scale(${effectiveScale})`,
+                }
+              : undefined
+          }
+        >
+      <div
+        ref={printableDocRef}
         id="resume-printable-document"
         className="bg-card border border-border rounded-2xl p-8 md:p-12 shadow-lg text-foreground font-sans space-y-6 print:shadow-none print:border-none print:p-0 print:m-0 print:bg-white print:text-black"
       >
@@ -648,6 +765,9 @@ export function ResumeViewClient({ resume, profile }: ResumeViewClientProps) {
             </div>
           </div>
         )}
+      </div>
+        </div>
+        </div>
       </div>
 
       {/* PDF Quota Upgrade Modal */}

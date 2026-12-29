@@ -1,6 +1,9 @@
 import { AppSidebar } from '@/components/layout/app-sidebar'
 import { MobileBottomNav } from '@/components/layout/mobile-bottom-nav'
+import { MobileDrawer } from '@/components/layout/mobile-drawer'
+import { MoreMenuSheet } from '@/components/layout/more-menu-sheet'
 import { AppHeader } from '@/components/layout/app-header'
+import { NavigationProvider } from '@/components/layout/navigation-provider'
 import { auth } from '@/lib/auth'
 import { supabaseAdmin } from '@/lib/supabase'
 import { redirect } from 'next/navigation'
@@ -35,7 +38,6 @@ export default async function AppLayout({
     dbUser = userByEmail
   }
 
-  // Block all navigation options until email is verified
   if (!dbUser?.emailVerified) {
     return <UnverifiedAccountView email={dbUser?.email || session.user.email || ''} />
   }
@@ -44,23 +46,27 @@ export default async function AppLayout({
 
   return (
     <PlanProvider initialPlan={userPlan}>
-      <div className="flex h-screen bg-background overflow-hidden">
-        {/* Desktop Sidebar */}
-        <div className="hidden md:flex">
-          <AppSidebar />
-        </div>
+      <NavigationProvider>
+        <div className="flex h-dvh w-full bg-background overflow-hidden">
+          {/* Desktop Sidebar (1024px and above) */}
+          <div className="hidden lg:flex h-full shrink-0">
+            <AppSidebar />
+          </div>
 
-        {/* Main content */}
-        <div className="flex flex-col flex-1 min-w-0 h-full overflow-hidden">
-          <AppHeader user={session.user!} />
-          <main className="flex-1 min-h-0 overflow-hidden flex flex-col">
-            {children}
-          </main>
-        </div>
+          {/* Main content */}
+          <div className="flex flex-col flex-1 min-w-0 h-full overflow-hidden">
+            <AppHeader user={session.user!} />
+            <main className="flex-1 min-h-0 min-w-0 overflow-hidden flex flex-col">
+              {children}
+            </main>
+          </div>
 
-        {/* Mobile Bottom Nav */}
-        <MobileBottomNav />
-      </div>
+          {/* Mobile & Tablet Drawers / Sheets / Bottom Nav */}
+          <MobileDrawer user={session.user!} />
+          <MoreMenuSheet />
+          <MobileBottomNav />
+        </div>
+      </NavigationProvider>
     </PlanProvider>
   )
 }

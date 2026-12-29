@@ -23,6 +23,7 @@ interface CodeEditorPanelProps {
   starterCodeMap?: Record<string, string> | null
   sampleTestCases: Array<{ input: string; expectedOutput: string; explanation?: string }>
   judge0Configured: boolean
+  problemContent?: React.ReactNode
   onCodeChange: (code: string, language: CodingLanguageId) => void
 }
 
@@ -51,6 +52,7 @@ export function CodeEditorPanel({
   starterCodeMap,
   sampleTestCases,
   judge0Configured,
+  problemContent,
   onCodeChange,
 }: CodeEditorPanelProps) {
   const defaultLang = (CODING_LANGUAGES.find((l) => l.id === initialLanguage)?.id ??
@@ -68,6 +70,7 @@ export function CodeEditorPanel({
   const [useCustomInput, setUseCustomInput] = useState(false)
   const [running, setRunning] = useState(false)
   const [output, setOutput] = useState<RunOutput | null>(null)
+  const [mobileTab, setMobileTab] = useState<'problem' | 'code' | 'output'>('code')
 
   const handleLanguageChange = (nextLang: CodingLanguageId) => {
     setLanguage(nextLang)
@@ -91,6 +94,7 @@ export function CodeEditorPanel({
   const execute = async (isFinal: boolean) => {
     setRunning(true)
     setOutput(null)
+    setMobileTab('output')
     try {
       const res = await fetch(`/api/assessments/${attemptId}/code`, {
         method: 'POST',
@@ -124,7 +128,65 @@ export function CodeEditorPanel({
     CODING_LANGUAGES.find((l) => l.id === language)?.monacoId ?? 'python'
 
   return (
-    <div className="space-y-3">
+    <div className="space-y-3 min-w-0">
+      {/* Mobile/Tablet Segmented Tabs (Code stays mounted so edits are never lost) */}
+      <div
+        role="tablist"
+        aria-label="Coding workspace views"
+        className="flex lg:hidden items-center gap-1 rounded-xl border border-border bg-muted/50 p-1"
+      >
+        {problemContent && (
+          <button
+            type="button"
+            role="tab"
+            aria-selected={mobileTab === 'problem'}
+            onClick={() => setMobileTab('problem')}
+            className={cn(
+              'flex-1 rounded-lg py-1.5 text-xs font-semibold transition-colors cursor-pointer',
+              mobileTab === 'problem'
+                ? 'bg-card text-foreground shadow-xs'
+                : 'text-muted-foreground hover:text-foreground'
+            )}
+          >
+            Problem
+          </button>
+        )}
+        <button
+          type="button"
+          role="tab"
+          aria-selected={mobileTab === 'code'}
+          onClick={() => setMobileTab('code')}
+          className={cn(
+            'flex-1 rounded-lg py-1.5 text-xs font-semibold transition-colors cursor-pointer',
+            mobileTab === 'code'
+              ? 'bg-card text-foreground shadow-xs'
+              : 'text-muted-foreground hover:text-foreground'
+          )}
+        >
+          Code
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={mobileTab === 'output'}
+          onClick={() => setMobileTab('output')}
+          className={cn(
+            'flex-1 rounded-lg py-1.5 text-xs font-semibold transition-colors cursor-pointer',
+            mobileTab === 'output'
+              ? 'bg-card text-foreground shadow-xs'
+              : 'text-muted-foreground hover:text-foreground'
+          )}
+        >
+          Output{output ? ' •' : ''}
+        </button>
+      </div>
+
+      {problemContent && (
+        <div className={cn('rounded-xl border border-border bg-card p-4 lg:hidden', mobileTab === 'problem' ? 'block' : 'hidden')}>
+          {problemContent}
+        </div>
+      )}
+
       {!judge0Configured && (
         <div className="flex items-start gap-2 rounded-xl border border-amber-500/30 bg-amber-500/10 p-3 text-xs text-amber-700 dark:text-amber-300">
           <AlertTriangle size={14} className="shrink-0 mt-0.5" />
@@ -136,6 +198,7 @@ export function CodeEditorPanel({
         </div>
       )}
 
+      <div className={cn('space-y-3 lg:block', mobileTab === 'code' ? 'block' : 'hidden')}>
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2">
           <select
@@ -202,9 +265,10 @@ export function CodeEditorPanel({
           }}
         />
       </div>
+      </div>
 
       {/* Custom Input / Sample Test Cases */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+      <div className={cn('grid grid-cols-1 md:grid-cols-2 gap-3 text-xs lg:grid', mobileTab === 'output' ? 'grid' : 'hidden')}>
         <div className="rounded-xl border border-border bg-card p-3 space-y-2">
           <label className="flex items-center gap-2 font-semibold text-foreground cursor-pointer">
             <input

@@ -41,6 +41,7 @@ import { LanguageSelector } from '@/components/copilot/language-selector'
 import { VoiceRecorder } from '@/components/copilot/voice-recorder'
 import { AudioPlayerControls } from '@/components/copilot/audio-player-controls'
 import { getLanguageLabel } from '@/lib/sarvam/config'
+import { useNavigation } from '@/components/layout/navigation-provider'
 
 export interface Message {
   id: string
@@ -587,6 +588,7 @@ export function ChatInterface({
   const [showScrollBottom, setShowScrollBottom] = useState(false)
   const [voiceLang, setVoiceLang] = useState('en-IN')
   const [voiceRecorderOpen, setVoiceRecorderOpen] = useState(false)
+  const { isKeyboardOpen } = useNavigation()
 
   const scrollContainerRef = useRef<HTMLDivElement>(null)
   const messagesEndRef = useRef<HTMLDivElement>(null)
@@ -1477,15 +1479,24 @@ export function ChatInterface({
           <button
             type="button"
             onClick={scrollToBottom}
-            className="absolute bottom-36 right-1/2 translate-x-1/2 z-20 flex h-8 w-8 items-center justify-center rounded-full border border-border bg-card text-foreground shadow-md hover:bg-accent transition-all cursor-pointer"
+            className={cn(
+              'absolute right-1/2 translate-x-1/2 z-20 flex h-8 w-8 items-center justify-center rounded-full border border-border bg-card text-foreground shadow-md hover:bg-accent transition-all cursor-pointer',
+              isKeyboardOpen ? 'bottom-32' : 'bottom-44 lg:bottom-36'
+            )}
             title="Scroll to bottom"
+            aria-label="Scroll to bottom"
           >
             <ArrowDown size={15} />
           </button>
         )}
 
         {/* ChatGPT-style Floating Composer */}
-        <div className="shrink-0 px-4 pb-20 md:pb-4 pt-2 bg-gradient-to-t from-background via-background to-transparent">
+        <div
+          className={cn(
+            'shrink-0 px-3 sm:px-4 pt-2 bg-gradient-to-t from-background via-background to-transparent transition-[padding] duration-150',
+            isKeyboardOpen ? 'pb-2 pb-safe' : 'pb-[76px] lg:pb-4'
+          )}
+        >
           <div className="max-w-3xl mx-auto space-y-2">
             {/* Mode Selector Pills */}
             <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5 scrollbar-none">

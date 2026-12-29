@@ -390,6 +390,26 @@ export function SystemCheckPanel({
         </div>
       )}
 
+      {(checks.fullscreenSupport === 'failed' ||
+        (requireScreenShare && checks.screenShareSupported === 'failed')) && (
+        <div className="rounded-xl border border-amber-500/40 bg-amber-500/10 p-4 text-xs text-amber-800 dark:text-amber-200 space-y-1">
+          <p className="font-semibold">Desktop Browser Recommended</p>
+          <p>
+            This browser does not support mandatory proctoring capabilities (
+            {[
+              checks.fullscreenSupport === 'failed' ? 'Fullscreen API' : null,
+              requireScreenShare && checks.screenShareSupported === 'failed'
+                ? 'Screen Sharing'
+                : null,
+            ]
+              .filter(Boolean)
+              .join(' & ')}
+            ). Mandatory security checks are never bypassed. Please open this session on a recent
+            desktop version of Chrome, Edge, or Firefox before starting.
+          </p>
+        </div>
+      )}
+
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Live Camera & Audio Tests */}
         <div className="space-y-4">

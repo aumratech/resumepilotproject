@@ -2,6 +2,7 @@
 
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
+import { useEffect, useRef } from 'react'
 import { Briefcase } from 'lucide-react'
 import { SarvamBadge } from './sarvam-badge'
 import { LanguageSelector } from './language-selector'
@@ -51,6 +52,7 @@ export function CopilotPageShell({
   className,
 }: CopilotPageShellProps) {
   const pathname = usePathname()
+  const activeTabRef = useRef<HTMLAnchorElement>(null)
   const showCopilotTabs =
     pathname === '/copilot' ||
     (pathname.startsWith('/copilot/') &&
@@ -58,13 +60,21 @@ export function CopilotPageShell({
       !pathname.startsWith('/copilot/assessments') &&
       !pathname.startsWith('/copilot/mock-interview'))
 
+  useEffect(() => {
+    activeTabRef.current?.scrollIntoView({
+      behavior: 'smooth',
+      inline: 'center',
+      block: 'nearest',
+    })
+  }, [pathname])
+
   return (
-    <div className="flex-1 overflow-y-auto">
-      <div className={cn('mx-auto max-w-6xl px-4 sm:px-6 py-6 pb-24 md:pb-10 space-y-6', className)}>
+    <div className="flex-1 overflow-y-auto min-w-0">
+      <div className={cn('mx-auto max-w-6xl px-4 sm:px-6 py-6 pb-24 lg:pb-10 space-y-6', className)}>
         {showCopilotTabs && (
           <nav
             aria-label="Career Copilot sections"
-            className="flex items-center gap-1 overflow-x-auto rounded-xl border border-border bg-muted/50 p-1"
+            className="flex items-center gap-1 overflow-x-auto scrollbar-none rounded-xl border border-border bg-muted/50 p-1"
           >
             {COPILOT_TABS.map((t) => {
               const baseHref = t.href.split('?')[0]
@@ -75,6 +85,7 @@ export function CopilotPageShell({
               return (
                 <Link
                   key={t.href}
+                  ref={active ? activeTabRef : undefined}
                   href={t.href}
                   className={cn(
                     'shrink-0 rounded-lg px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap',

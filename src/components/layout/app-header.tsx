@@ -9,57 +9,31 @@ import {
   User as UserIcon,
   Settings,
   CreditCard,
-  LayoutDashboard,
-  MessageSquare,
-  FileText,
-  Layers,
-  BookmarkCheck,
   X,
   ArrowRight,
-  Compass,
-  Mic,
-  Target,
-  Map,
-  Languages,
-  GraduationCap,
+  Menu,
 } from 'lucide-react'
 import { ThemeToggle } from '@/components/ui/theme-toggle'
-import { BrandLogo } from '@/components/brand-logo'
 import { getInitials } from '@/lib/utils'
 import Image from 'next/image'
 import Link from 'next/link'
-import { useRouter } from 'next/navigation'
+import { usePathname, useRouter } from 'next/navigation'
 import type { User } from 'next-auth'
 import { signOut } from 'next-auth/react'
 import { usePlan } from '@/components/providers/plan-provider'
+import { getPageTitleForPath, searchNavigation } from '@/lib/navigation'
+import { useNavigation } from './navigation-provider'
 
 interface AppHeaderProps {
   user: User
 }
 
-const QUICK_COMMANDS = [
-  { label: 'Dashboard', desc: 'Overview, readiness & recent builds', href: '/dashboard', icon: LayoutDashboard },
-  { label: 'New AI Chat', desc: 'Analyze a JD & tailor a resume', href: '/chat', icon: MessageSquare },
-  { label: 'My Profile', desc: 'Personal info, education, projects & skills', href: '/profile', icon: UserIcon },
-  { label: 'My Resumes', desc: 'View, rename, sort & export resumes', href: '/resumes', icon: FileText },
-  { label: 'Resume Templates', desc: 'Browse & preview ATS templates', href: '/templates', icon: Layers },
-  { label: 'Saved Job Descriptions', desc: 'Manage saved JDs & jump into chat', href: '/saved-jds', icon: BookmarkCheck },
-  { label: 'Billing & Plans', desc: 'Manage subscription & transactions', href: '/pricing', icon: CreditCard },
-  { label: 'Career Dashboard', desc: 'Readiness analytics & streaks (Sarvam AI)', href: '/copilot', icon: Compass },
-  { label: 'JD Intelligence', desc: 'Multilingual JD breakdown (Sarvam AI)', href: '/copilot/jd-intelligence', icon: FileText },
-  { label: 'Skill Gap Analysis', desc: 'Weighted match report & gaps', href: '/copilot/skill-gap', icon: Target },
-  { label: 'AI Learning Roadmap', desc: 'Daily study plan in your language', href: '/copilot/roadmap', icon: Map },
-  { label: 'AI Mock Interview', desc: 'Voice mock interview with Bulbul & Saaras', href: '/copilot/mock-interview', icon: Mic },
-  { label: 'Communication Coach', desc: 'Native language to professional English', href: '/copilot/coach', icon: Languages },
-  { label: 'AI Skill Assessment', desc: 'MCQ, SQL & scenario tests', href: '/copilot/assessments', icon: GraduationCap },
-  { label: 'Settings', desc: 'Account, export data & preferences', href: '/settings', icon: Settings },
-]
-
 export function AppHeader({ user }: AppHeaderProps) {
   const router = useRouter()
+  const pathname = usePathname()
+  const { setMobileDrawerOpen, commandOpen, setCommandOpen } = useNavigation()
   const [dropdownOpen, setDropdownOpen] = useState(false)
   const [notifOpen, setNotifOpen] = useState(false)
-  const [commandOpen, setCommandOpen] = useState(false)
   const [commandQuery, setCommandQuery] = useState('')
   const dropdownRef = useRef<HTMLDivElement>(null)
   const notifRef = useRef<HTMLDivElement>(null)
@@ -76,11 +50,7 @@ export function AppHeader({ user }: AppHeaderProps) {
       }
     }
     function handleKeyDown(event: KeyboardEvent) {
-      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
-        event.preventDefault()
-        setCommandOpen((prev) => !prev)
-      } else if (event.key === 'Escape') {
-        setCommandOpen(false)
+      if (event.key === 'Escape') {
         setNotifOpen(false)
         setDropdownOpen(false)
       }
@@ -99,11 +69,8 @@ export function AppHeader({ user }: AppHeaderProps) {
     }
   }, [commandOpen])
 
-  const filteredCommands = QUICK_COMMANDS.filter((item) => {
-    const q = commandQuery.trim().toLowerCase()
-    if (!q) return true
-    return item.label.toLowerCase().includes(q) || item.desc.toLowerCase().includes(q)
-  })
+  const filteredCommands = searchNavigation(commandQuery)
+  const pageTitle = getPageTitleForPath(pathname)
 
   const navigateTo = (href: string) => {
     setCommandOpen(false)
@@ -113,18 +80,28 @@ export function AppHeader({ user }: AppHeaderProps) {
 
   return (
     <>
-      <header className="flex items-center justify-between h-16 px-4 md:px-6 border-b border-border bg-background/95 backdrop-blur-sm shrink-0 sticky top-0 z-40">
-        {/* Mobile logo */}
-        <Link href="/dashboard" className="flex items-center md:hidden" aria-label="Padi CV by Aumra Corp">
-          <BrandLogo className="h-9 w-auto" />
-        </Link>
+      <header className="flex items-center justify-between min-h-14 lg:h-16 px-3 sm:px-4 lg:px-6 pt-safe border-b border-border bg-background/95 backdrop-blur-sm shrink-0 sticky top-0 z-30">
+        {/* Mobile & Tablet Left: Hamburger Menu */}
+        <div className="flex items-center gap-2 lg:hidden min-w-0">
+          <button
+            type="button"
+            onClick={() => setMobileDrawerOpen(true)}
+            aria-label="Open navigation menu"
+            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-foreground hover:bg-accent transition-colors cursor-pointer"
+          >
+            <Menu size={20} />
+          </button>
+          <span className="font-display font-bold text-sm sm:text-base tracking-tight text-foreground truncate">
+            {pageTitle}
+          </span>
+        </div>
 
-        {/* Search trigger (desktop) */}
+        {/* Desktop Search trigger */}
         <button
           id="command-palette-trigger"
           type="button"
           onClick={() => setCommandOpen(true)}
-          className="hidden md:flex items-center gap-2 rounded-lg border border-border bg-muted/50 px-3 py-2 text-sm text-muted-foreground w-64 hover:border-border/80 hover:bg-muted transition-colors cursor-pointer"
+          className="hidden lg:flex items-center gap-2 rounded-lg border border-border bg-muted/50 px-3 py-2 text-sm text-muted-foreground w-64 hover:border-border/80 hover:bg-muted transition-colors cursor-pointer"
         >
           <Search size={14} />
           <span>Jump to...</span>
@@ -134,7 +111,18 @@ export function AppHeader({ user }: AppHeaderProps) {
           </kbd>
         </button>
 
-        <div className="flex items-center gap-2 ml-auto">
+        {/* Right Actions */}
+        <div className="flex items-center gap-1.5 sm:gap-2 ml-auto shrink-0">
+          {/* Mobile Search Trigger */}
+          <button
+            type="button"
+            onClick={() => setCommandOpen(true)}
+            aria-label="Search features"
+            className="flex lg:hidden h-9 w-9 items-center justify-center rounded-lg text-muted-foreground hover:bg-accent hover:text-foreground cursor-pointer"
+          >
+            <Search size={18} />
+          </button>
+
           <Link
             href="/pricing"
             className="hidden sm:inline-flex items-center rounded-md border border-border px-2.5 py-1 text-[11px] font-medium text-muted-foreground hover:text-foreground transition-colors"
@@ -145,16 +133,18 @@ export function AppHeader({ user }: AppHeaderProps) {
 
           <Link
             href="/chat"
-            className="hidden sm:inline-flex items-center gap-1.5 rounded-lg bg-primary px-3 py-1.5 text-xs font-semibold text-primary-foreground shadow-brand-sm hover:bg-primary/90 transition-colors"
+            className="hidden md:inline-flex items-center gap-1.5 rounded-lg bg-primary px-3 py-1.5 text-xs font-semibold text-primary-foreground shadow-brand-sm hover:bg-primary/90 transition-colors"
           >
             <Sparkles size={13} />
             <span>New AI Chat</span>
           </Link>
 
-          <ThemeToggle />
+          <div className="hidden sm:block">
+            <ThemeToggle />
+          </div>
 
           {/* Usage & Status Popover */}
-          <div className="relative" ref={notifRef}>
+          <div className="relative hidden sm:block" ref={notifRef}>
             <button
               id="notifications-button"
               type="button"
@@ -178,11 +168,15 @@ export function AppHeader({ user }: AppHeaderProps) {
                     <p className="font-medium text-foreground">Monthly Quota</p>
                     <p className="text-muted-foreground">
                       Resumes: {plan?.usage.resumesCount ?? 0}
-                      {plan?.limits.maxResumes === -1 ? ' / Unlimited' : ` / ${plan?.limits.maxResumes ?? 1}`}
+                      {plan?.limits.maxResumes === -1
+                        ? ' / Unlimited'
+                        : ` / ${plan?.limits.maxResumes ?? 1}`}
                     </p>
                     <p className="text-muted-foreground">
                       AI Prompts: {plan?.usage.aiGenerationsCount ?? 0}
-                      {plan?.limits.maxAiGenerations === -1 ? ' / Unlimited' : ` / ${plan?.limits.maxAiGenerations ?? 10}`}
+                      {plan?.limits.maxAiGenerations === -1
+                        ? ' / Unlimited'
+                        : ` / ${plan?.limits.maxAiGenerations ?? 10}`}
                     </p>
                   </div>
                   <Link
@@ -270,10 +264,10 @@ export function AppHeader({ user }: AppHeaderProps) {
         </div>
       </header>
 
-      {/* Command Palette Modal (⌘K) */}
+      {/* Global Command Palette (Ctrl/Cmd + K) */}
       {commandOpen && (
         <div
-          className="fixed inset-0 z-50 flex items-start justify-center bg-black/50 backdrop-blur-sm pt-20 px-4"
+          className="fixed inset-0 z-50 flex items-start justify-center bg-black/60 backdrop-blur-sm pt-16 sm:pt-20 px-4"
           onClick={() => setCommandOpen(false)}
         >
           <div
@@ -292,28 +286,28 @@ export function AppHeader({ user }: AppHeaderProps) {
                     navigateTo(filteredCommands[0].href)
                   }
                 }}
-                placeholder="Jump to any page..."
+                placeholder="Search features, pages, tools..."
                 className="flex-1 bg-transparent text-sm text-foreground placeholder:text-muted-foreground focus:outline-none"
               />
               <button
                 type="button"
                 onClick={() => setCommandOpen(false)}
-                className="p-1 rounded-md text-muted-foreground hover:text-foreground hover:bg-accent transition-colors"
+                className="p-1 rounded-md text-muted-foreground hover:text-foreground hover:bg-accent transition-colors cursor-pointer"
                 aria-label="Close search"
               >
                 <X size={15} />
               </button>
             </div>
 
-            <div className="max-h-80 overflow-y-auto p-2 space-y-1">
+            <div className="max-h-[60dvh] overflow-y-auto p-2 space-y-1">
               {filteredCommands.length === 0 ? (
                 <p className="py-8 text-center text-xs text-muted-foreground">
-                  No matching pages found.
+                  No matching features found.
                 </p>
               ) : (
                 filteredCommands.map((cmd) => (
                   <button
-                    key={cmd.href}
+                    key={cmd.id}
                     type="button"
                     onClick={() => navigateTo(cmd.href)}
                     className="w-full flex items-center gap-3 rounded-xl px-3 py-2.5 text-left hover:bg-accent transition-colors cursor-pointer"
@@ -323,7 +317,7 @@ export function AppHeader({ user }: AppHeaderProps) {
                     </div>
                     <div className="min-w-0 flex-1">
                       <p className="text-sm font-medium text-foreground truncate">{cmd.label}</p>
-                      <p className="text-xs text-muted-foreground truncate">{cmd.desc}</p>
+                      <p className="text-xs text-muted-foreground truncate">{cmd.description}</p>
                     </div>
                     <ArrowRight size={14} className="text-muted-foreground shrink-0" />
                   </button>

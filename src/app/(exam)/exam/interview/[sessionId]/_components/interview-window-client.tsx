@@ -29,7 +29,6 @@ import {
   submitInterviewAnswerAction,
   finishMockInterviewAction,
 } from '@/server/actions/copilot-phase2.actions'
-import { cn } from '@/lib/utils'
 
 interface InterviewMeta {
   id: string
@@ -320,7 +319,7 @@ export function InterviewWindowClient({ sessionId }: { sessionId: string }) {
     INTERVIEW_STAGES[Math.min(INTERVIEW_STAGES.length - 1, (currentQ?.orderIndex ?? 1) - 1)]
 
   return (
-    <div className="flex h-screen flex-col overflow-hidden bg-background">
+    <div className="flex h-dvh flex-col overflow-hidden bg-background">
       {/* FULLSCREEN OVERLAY */}
       {!isFullscreen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/95 p-6 text-center">
@@ -404,24 +403,24 @@ export function InterviewWindowClient({ sessionId }: { sessionId: string }) {
       )}
 
       {/* MAIN INTERVIEW ROOM */}
-      <main className="flex-1 overflow-y-auto p-6">
-        <div className="mx-auto max-w-5xl grid grid-cols-1 lg:grid-cols-3 gap-6">
-          {/* AI Interviewer + Candidate Camera */}
-          <div className="space-y-4">
-            <div className="rounded-2xl border border-border bg-card p-6 flex flex-col items-center text-center space-y-3">
-              <div className="relative flex h-24 w-24 items-center justify-center rounded-full border-2 border-orange-500/50 bg-muted">
-                <Volume2 size={32} className="text-orange-500" />
-                <span className="absolute -bottom-1 rounded-full bg-emerald-600 px-2 py-0.5 text-[9px] font-bold uppercase text-white">
+      <main className="flex-1 overflow-y-auto p-4 sm:p-6 pb-safe">
+        <div className="mx-auto max-w-5xl grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-6">
+          {/* AI Interviewer + Candidate Camera (side-by-side on phones to keep question visible) */}
+          <div className="grid grid-cols-2 lg:grid-cols-1 gap-3 sm:gap-4">
+            <div className="rounded-2xl border border-border bg-card p-3 sm:p-6 flex flex-col items-center justify-center text-center space-y-2 sm:space-y-3">
+              <div className="relative flex h-14 w-14 sm:h-24 sm:w-24 items-center justify-center rounded-full border-2 border-orange-500/50 bg-muted">
+                <Volume2 className="h-6 w-6 sm:h-8 sm:w-8 text-orange-500" />
+                <span className="absolute -bottom-1 rounded-full bg-emerald-600 px-1.5 sm:px-2 py-0.5 text-[8px] sm:text-[9px] font-bold uppercase text-white">
                   AI Host
                 </span>
               </div>
               <div>
-                <p className="text-sm font-bold text-foreground">PadiCV Interviewer</p>
-                <p className="text-[11px] text-muted-foreground">Powered by Sarvam AI</p>
+                <p className="text-xs sm:text-sm font-bold text-foreground">PadiCV Interviewer</p>
+                <p className="text-[10px] sm:text-[11px] text-muted-foreground">Powered by Sarvam AI</p>
               </div>
             </div>
 
-            <div className="overflow-hidden rounded-2xl border border-border bg-black aspect-video relative">
+            <div className="overflow-hidden rounded-2xl border border-border bg-black aspect-video lg:aspect-video relative">
               <video
                 ref={videoRef}
                 autoPlay
@@ -429,9 +428,9 @@ export function InterviewWindowClient({ sessionId }: { sessionId: string }) {
                 playsInline
                 className="h-full w-full object-cover -scale-x-100"
               />
-              <span className="absolute top-2 left-2 inline-flex items-center gap-1 rounded bg-black/70 px-2 py-0.5 text-[10px] font-semibold text-white">
+              <span className="absolute top-1.5 left-1.5 sm:top-2 sm:left-2 inline-flex items-center gap-1 rounded bg-black/70 px-1.5 sm:px-2 py-0.5 text-[9px] sm:text-[10px] font-semibold text-white">
                 <span className="h-1.5 w-1.5 rounded-full bg-red-500 animate-pulse" />
-                Candidate Camera
+                Camera
               </span>
             </div>
           </div>

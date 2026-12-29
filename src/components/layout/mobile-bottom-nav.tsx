@@ -2,51 +2,52 @@
 
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
+import { Menu } from 'lucide-react'
 import {
-  LayoutDashboard,
-  MessageSquare,
-  FileText,
-  BookmarkCheck,
-  User,
-} from 'lucide-react'
+  MOBILE_PRIMARY_NAV,
+  isMobilePrimaryActive,
+  isMoreOverflowActive,
+} from '@/lib/navigation'
+import { useNavigation } from './navigation-provider'
 import { cn } from '@/lib/utils'
-
-const mobileNavItems = [
-  { label: 'Home', href: '/dashboard', icon: LayoutDashboard },
-  { label: 'AI Chat', href: '/chat', icon: MessageSquare },
-  { label: 'Resumes', href: '/resumes', icon: FileText },
-  { label: 'JDs', href: '/saved-jds', icon: BookmarkCheck },
-  { label: 'Profile', href: '/profile', icon: User },
-]
 
 export function MobileBottomNav() {
   const pathname = usePathname()
+  const { moreSheetOpen, setMoreSheetOpen, isKeyboardOpen } = useNavigation()
+
+  // Hide cleanly while typing with virtual keyboard on mobile so input composer stays accessible
+  if (isKeyboardOpen) return null
+
+  const moreActive = moreSheetOpen || isMoreOverflowActive(pathname)
 
   return (
-    <nav className="fixed bottom-0 left-0 right-0 z-50 flex items-center justify-around bg-background/95 backdrop-blur-xl border-t border-border px-2 pb-safe pt-2 md:hidden">
-      {mobileNavItems.map((item) => {
-        const isActive =
-          pathname === item.href || pathname.startsWith(item.href + '/')
+    <nav
+      aria-label="Mobile bottom navigation"
+      className="fixed bottom-0 left-0 right-0 z-40 grid grid-cols-5 items-center bg-card/95 backdrop-blur-xl border-t border-border px-1 pt-1.5 pb-safe lg:hidden"
+    >
+      {MOBILE_PRIMARY_NAV.map((item) => {
+        const isActive = !moreSheetOpen && isMobilePrimaryActive(pathname, item.id)
         return (
           <Link
-            key={item.href}
+            key={item.id}
             href={item.href}
-            className="flex flex-col items-center gap-1 min-w-[56px] py-1 px-2 rounded-xl transition-colors"
+            aria-current={isActive ? 'page' : undefined}
+            className="flex flex-col items-center justify-center gap-0.5 min-h-[48px] px-1 rounded-xl active:scale-95 transition-transform"
           >
             <div
               className={cn(
-                'flex h-9 w-9 items-center justify-center rounded-xl transition-all duration-150',
+                'flex h-7 w-10 items-center justify-center rounded-full transition-colors',
                 isActive
-                  ? 'bg-primary/10 text-primary'
-                  : 'text-muted-foreground hover:text-foreground hover:bg-accent'
+                  ? 'bg-primary text-primary-foreground'
+                  : 'text-muted-foreground'
               )}
             >
-              <item.icon size={20} />
+              <item.icon size={18} />
             </div>
             <span
               className={cn(
-                'text-[10px] font-medium transition-colors',
-                isActive ? 'text-primary' : 'text-muted-foreground'
+                'text-[10px] font-medium leading-tight whitespace-nowrap',
+                isActive ? 'text-foreground font-semibold' : 'text-muted-foreground'
               )}
             >
               {item.label}
@@ -54,6 +55,34 @@ export function MobileBottomNav() {
           </Link>
         )
       })}
+
+      {/* 5th Slot: More Menu (opens ALL overflow features) */}
+      <button
+        type="button"
+        onClick={() => setMoreSheetOpen(!moreSheetOpen)}
+        aria-expanded={moreSheetOpen}
+        aria-label="More features"
+        className="flex flex-col items-center justify-center gap-0.5 min-h-[48px] px-1 rounded-xl active:scale-95 transition-transform cursor-pointer"
+      >
+        <div
+          className={cn(
+            'flex h-7 w-10 items-center justify-center rounded-full transition-colors',
+            moreActive
+              ? 'bg-primary text-primary-foreground'
+              : 'text-muted-foreground'
+          )}
+        >
+          <Menu size={18} />
+        </div>
+        <span
+          className={cn(
+            'text-[10px] font-medium leading-tight whitespace-nowrap',
+            moreActive ? 'text-foreground font-semibold' : 'text-muted-foreground'
+          )}
+        >
+          More
+        </span>
+      </button>
     </nav>
   )
 }

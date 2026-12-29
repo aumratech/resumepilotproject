@@ -87,7 +87,9 @@ export function AssessmentWindowClient({ attemptId }: { attemptId: string }) {
   const [phase, setPhase] = useState<'preflight' | 'live' | 'receipt'>('preflight')
   const [answersMap, setAnswersMap] = useState<Record<string, SavedAnswerState>>({})
   const [currentIdx, setCurrentIdx] = useState(0)
-  const [sidebarOpen, setSidebarOpen] = useState(true)
+  const [sidebarOpen, setSidebarOpen] = useState(
+    () => (typeof window !== 'undefined' ? window.innerWidth >= 1024 : true)
+  )
   const [saveState, setSaveState] = useState<'saved' | 'saving' | 'offline' | 'reconnecting'>('saved')
   const [isOnline, setIsOnline] = useState(true)
   const [isFullscreen, setIsFullscreen] = useState(true)
@@ -516,7 +518,7 @@ export function AssessmentWindowClient({ attemptId }: { attemptId: string }) {
   }
 
   return (
-    <div className="flex h-screen flex-col overflow-hidden bg-background">
+    <div className="flex h-dvh flex-col overflow-hidden bg-background">
       {/* FULLSCREEN EXIT ENFORCEMENT OVERLAY */}
       {!isFullscreen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/95 p-6 text-center">
@@ -664,10 +666,18 @@ export function AssessmentWindowClient({ attemptId }: { attemptId: string }) {
       )}
 
       {/* MAIN BODY */}
-      <div className="flex flex-1 min-h-0 overflow-hidden">
-        {/* LEFT QUESTION PALETTE */}
+      <div className="relative flex flex-1 min-h-0 overflow-hidden">
+        {/* Mobile Backdrop for Question Palette Drawer */}
         {sidebarOpen && (
-          <aside className="w-64 shrink-0 border-r border-border bg-card overflow-y-auto p-4 space-y-4">
+          <div
+            onClick={() => setSidebarOpen(false)}
+            className="fixed inset-0 z-20 bg-black/50 lg:hidden"
+          />
+        )}
+
+        {/* LEFT QUESTION PALETTE (Overlay drawer on < lg, docked sidebar on lg+) */}
+        {sidebarOpen && (
+          <aside className="fixed inset-y-0 left-0 z-30 w-64 shrink-0 border-r border-border bg-card overflow-y-auto p-4 space-y-4 shadow-2xl lg:static lg:z-auto lg:shadow-none">
             <div className="flex items-center justify-between">
               <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
                 Questions ({stats.answered}/{stats.total})
@@ -787,7 +797,12 @@ export function AssessmentWindowClient({ attemptId }: { attemptId: string }) {
                 <span className="text-xs text-muted-foreground">{currentQ.topic}</span>
               </div>
 
-              <div className="text-base font-medium text-foreground leading-relaxed whitespace-pre-wrap">
+              <div
+                className={cn(
+                  'text-sm sm:text-base font-medium text-foreground leading-relaxed whitespace-pre-wrap',
+                  currentQ.format === 'coding' && 'hidden lg:block'
+                )}
+              >
                 {currentQ.prompt}
               </div>
 
@@ -896,6 +911,11 @@ export function AssessmentWindowClient({ attemptId }: { attemptId: string }) {
                   starterCodeMap={currentQ.starterCode}
                   sampleTestCases={currentQ.sampleTestCases}
                   judge0Configured={data.judge0Configured}
+                  problemContent={
+                    <div className="text-sm font-medium text-foreground leading-relaxed whitespace-pre-wrap">
+                      {currentQ.prompt}
+                    </div>
+                  }
                   onCodeChange={(code, lang) =>
                     updateAnswer({ code, codeLanguage: lang }, true)
                   }
@@ -905,7 +925,7 @@ export function AssessmentWindowClient({ attemptId }: { attemptId: string }) {
           )}
 
           {/* Compact Floating Live Camera Preview */}
-          <div className="fixed bottom-16 right-4 z-20 h-24 w-36 overflow-hidden rounded-xl border border-border bg-black shadow-xl">
+          <div className="fixed bottom-16 right-3 sm:right-4 z-10 h-16 w-24 sm:h-24 sm:w-36 overflow-hidden rounded-xl border border-border bg-black shadow-xl">
             <video
               ref={videoRef}
               autoPlay
@@ -922,7 +942,7 @@ export function AssessmentWindowClient({ attemptId }: { attemptId: string }) {
       </div>
 
       {/* BOTTOM CONTROLS */}
-      <footer className="flex h-14 shrink-0 items-center justify-between gap-2 border-t border-border bg-card px-4">
+      <footer className="flex min-h-14 shrink-0 items-center justify-between gap-2 border-t border-border bg-card px-3 sm:px-4 py-2 pb-safe">
         <div className="flex items-center gap-2">
           <button
             type="button"
